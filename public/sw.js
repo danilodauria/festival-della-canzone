@@ -1,11 +1,15 @@
 /* Service worker del Festival della Canzone: gioco disponibile anche offline. */
-const CACHE = 'festival-canzone-v12';
+const CACHE = 'festival-canzone-v13';
 
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './styles-2.css',
+  './styles-3.css',
   './app.js',
+  './app-2.js',
+  './app-3.js',
   './track-store.js',
   './votes-ui.js',
   './jury-extras.js',
