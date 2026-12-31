@@ -407,6 +407,8 @@ async function handleApi(req, res, url) {
     if (!hostOk(room, body)) return sendJson(res, 403, { error: 'Chiave del palco non valida' });
     room.ranking = [];
     room.lastTally = null;
+    room.votes = Object.create(null);
+    room.showVotes = false;
     broadcast(room);
     return sendJson(res, 200, publicState(room));
   }
