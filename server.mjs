@@ -82,6 +82,12 @@ function publicState(room) {
     dist: t.dist,
     lastTally: room.lastTally,
     ranking: room.ranking,
+    showVotes: Boolean(room.showVotes),
+    votes: room.showVotes
+      ? Object.values(room.votes)
+          .map((v) => ({ name: v.name || '', score: v.score, at: v.at }))
+          .sort((a, b) => a.at - b.at)
+      : [],
   };
 }
 
@@ -143,6 +149,7 @@ function roomsSnapshot() {
       updatedAt: room.updatedAt,
       sessionId: room.sessionId,
       open: room.open,
+      showVotes: Boolean(room.showVotes),
       contestant: room.contestant,
       votes: room.votes,
       lastTally: room.lastTally,
@@ -185,6 +192,7 @@ async function loadRooms() {
         updatedAt: Number(r.updatedAt) || now,
         sessionId: Number(r.sessionId) || 0,
         open: Boolean(r.open),
+        showVotes: Boolean(r.showVotes),
         contestant: r.contestant || null,
         votes: Object.assign(Object.create(null), r.votes || {}),
         lastTally: r.lastTally || null,
@@ -269,6 +277,7 @@ async function handleApi(req, res, url) {
       updatedAt: Date.now(),
       sessionId: 0,
       open: false,
+      showVotes: false,
       contestant: null,
       votes: Object.create(null),
       lastTally: null,
@@ -280,7 +289,7 @@ async function handleApi(req, res, url) {
     return sendJson(res, 201, { code, hostKey: room.hostKey });
   }
 
-  const match = /^\/api\/rooms\/([A-Za-z0-9]{1,8})(?:\/(events|open|close|vote|reset))?$/.exec(pathname);
+  const match = /^\/api\/rooms\/([A-Za-z0-9]{1,8})(?:\/(events|open|close|vote|reset|show))?$/.exec(pathname);
   if (!match) return sendJson(res, 404, { error: 'Risorsa non trovata' });
 
   const room = getRoom(match[1]);
@@ -371,6 +380,7 @@ async function handleApi(req, res, url) {
   if (action === 'vote') {
     if (!room.open) return sendJson(res, 409, { error: 'Le votazioni sono chiuse' });
     const voterId = cleanText(body.voterId, 64);
+    const voterName = cleanText(body.name, 24);
     const score = Number(body.score);
     if (!voterId) return sendJson(res, 400, { error: 'Giurato non identificato' });
     if (!Number.isInteger(score) || score < 1 || score > 10) {
@@ -379,9 +389,17 @@ async function handleApi(req, res, url) {
     if (!room.votes[voterId] && Object.keys(room.votes).length >= MAX_VOTERS) {
       return sendJson(res, 429, { error: 'Troppi giurati in questa sala' });
     }
-    room.votes[voterId] = { score, at: Date.now() };
+    room.votes[voterId] = { score, at: Date.now(), name: voterName };
     broadcast(room);
     return sendJson(res, 200, { ok: true, score, count: tallyOf(room).count });
+  }
+
+  // Mostra o nasconde i voti singoli con i nomi dei giurati
+  if (action === 'show') {
+    if (!hostOk(room, body)) return sendJson(res, 403, { error: 'Chiave del palco non valida' });
+    room.showVotes = Boolean(body.showVotes);
+    broadcast(room);
+    return sendJson(res, 200, publicState(room));
   }
 
   // Azzera la classifica del festival
