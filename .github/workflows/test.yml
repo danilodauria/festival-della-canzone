@@ -32,4 +32,16 @@ jobs:
           npm install --no-save playwright@1.48.0
           npx playwright install --with-deps chromium
       - name: Test automatici del palco nel browser
-        run: node test-browser/palco.mjs
+        run: |
+          set +e
+          node test-browser/palco.mjs > palco-out.txt 2>&1
+          code=$?
+          tail -n 30 palco-out.txt
+          if [ $code -ne 0 ]; then
+            n=0
+            while IFS= read -r line && [ $n -lt 8 ]; do
+              echo "::error title=Palco::$line"
+              n=$((n+1))
+            done < <(tail -n 8 palco-out.txt)
+          fi
+          exit $code
