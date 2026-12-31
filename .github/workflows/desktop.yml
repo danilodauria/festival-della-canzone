@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   linux-deb:
@@ -21,7 +21,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Dipendenze
         run: npm install --no-audit --no-fund
@@ -47,7 +46,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Dipendenze
         run: npm install --no-audit --no-fund
@@ -61,3 +59,31 @@ jobs:
           name: festival-della-canzone-windows-exe
           path: dist/*.exe
           if-no-files-found: error
+
+  release:
+    name: Pubblica la versione
+    needs: [linux-deb, windows-exe]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica gli artefatti
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Crea la release con .exe e .deb
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
+          name: Festival della Canzone ${{ github.ref_type == 'tag' && github.ref_name || '1.0.0' }}
+          files: |
+            artifacts/*.deb
+            artifacts/*.exe
+          body: |
+            Programmi desktop del Festival della Canzone.
+
+            - **Windows**: due file `.exe` (versione portabile e installazione).
+            - **Linux**: pacchetto `.deb` per Debian/Ubuntu (`sudo dpkg -i Festival-della-Canzone-*.deb`).
+
+            La versione web (PWA, anche offline) e nella cartella `public/`.
+            Per giocare: `npm install && npm start` e apri `http://localhost:3008`.
