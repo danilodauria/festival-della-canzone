@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0812">
+  <meta name="description" content="Festival della Canzone: scegli cantante, palco e canzone. La giuria da casa vota con lo smartphone.">
+  <title>Festival della Canzone</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0812'/%3E%3Cpath d='M16 5l9 11-9 11-9-11z' fill='%23e8c37a'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="img/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">◆</span>
+      <span class="brand-name">Festival della Canzone</span>
+    </div>
+    <span id="offlineBadge" class="offline-badge" hidden>Offline · il palco resta acceso</span>
+  </header>
+
+  <div class="wizard">
+    <nav aria-label="Procedura guidata">
+      <ol class="stepper" id="stepper">
+        <li><button type="button" data-step="1"><span class="step-dot">1</span><span class="step-label">Cantante</span></button></li>
+        <li><button type="button" data-step="2"><span class="step-dot">2</span><span class="step-label">Palco</span></button></li>
+        <li><button type="button" data-step="3"><span class="step-dot">3</span><span class="step-label">Canzone</span></button></li>
+        <li><button type="button" data-step="4"><span class="step-dot">4</span><span class="step-label">Esibizione</span></button></li>
+        <li><button type="button" data-step="5"><span class="step-dot">5</span><span class="step-label">Giuria</span></button></li>
+      </ol>
+    </nav>
+
+    <main>
+      <!-- ============ 1 · CANTANTE ============ -->
+      <section class="panel" data-panel="1" aria-labelledby="h1">
+        <div class="panel-head">
+          <p class="eyebrow">Passo 1 di 5</p>
+          <h1 id="h1">Chi sale sul palco?</h1>
+          <p class="lead">Scegli il cantante. Ogni voce ha il suo stile.</p>
+        </div>
+        <div id="avatarGrid" class="cards avatars"></div>
+      </section>
+
+      <!-- ============ 2 · PALCO ============ -->
+      <section class="panel" data-panel="2" aria-labelledby="h2">
+        <div class="panel-head">
+          <p class="eyebrow">Passo 2 di 5</p>
+          <h1 id="h2">Dove canta?</h1>
+          <p class="lead">Scegli la scenografia. Puoi cambiarla anche durante l'esibizione.</p>
+        </div>
+        <div id="sceneGrid" class="cards scenes"></div>
+      </section>
+
+      <!-- ============ 3 · CANZONE ============ -->
+      <section class="panel" data-panel="3" aria-labelledby="h3">
+        <div class="panel-head">
+          <p class="eyebrow">Passo 3 di 5</p>
+          <h1 id="h3">Porta la tua canzone</h1>
+          <p class="lead">Carica un file MP3 (o WAV, M4A, OGG) oppure usa il brano di prova. Il file resta sul tuo dispositivo.</p>
+        </div>
+        <div class="track-box">
+          <label class="track-pick" for="songInput">
+            <span class="track-icon" aria-hidden="true">♪</span>
+            <span>
+              <strong>Carica il tuo MP3</strong>
+              <small>MP3, WAV, M4A o OGG · nessun caricamento in rete</small>
+            </span>
+          </label>
+          <input id="songInput" type="file" accept="audio/*" hidden>
+          <div class="track-or">oppure</div>
+          <button id="demoBtn" class="track-demo" type="button">
+            <span class="track-icon" aria-hidden="true">★</span>
+            <span>
+              <strong>Usa il brano di prova</strong>
+              <small>Strumentale originale «Luci sul palco» · 24 secondi</small>
+            </span>
+          </button>
+          <div id="trackStatus" class="track-status" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- ============ 4 · ESIBIZIONE ============ -->
+      <section class="panel" data-panel="4" aria-labelledby="h4">
+        <div class="panel-head compact">
+          <p class="eyebrow">Passo 4 di 5</p>
+          <h1 id="h4">Esibizione</h1>
+        </div>
+
+        <div class="show-top">
+          <div class="show-title">
+            <strong id="showAvatar"></strong>
+            <span id="showScene"></span>
+          </div>
+          <div id="scenePills" class="scene-pills" role="group" aria-label="Cambia scenografia"></div>
+        </div>
+
+        <div id="stage" class="stage" data-scene="arena">
+          <img id="sceneA" class="scene-img" alt="">
+          <img id="sceneB" class="scene-img" alt="">
+          <div class="haze" aria-hidden="true"></div>
+          <div class="beams" aria-hidden="true">
+            <i class="beam b1"></i><i class="beam b2"></i><i class="beam b3"></i>
+            <i class="beam b4"></i><i class="beam b5"></i><i class="beam b6"></i>
+          </div>
+          <div class="floor" aria-hidden="true"></div>
+
+          <div class="singer" id="singer">
+            <div class="singer-glow" aria-hidden="true"></div>
+            <div class="singer-frame">
+              <img id="avatarImg" alt="">
+              <span class="sweep" aria-hidden="true"></span>
+            </div>
+            <div class="singer-tag"><span id="tagAvatar"></span></div>
+          </div>
+
+          <div class="eq" id="eq" aria-hidden="true"></div>
+
+          <button id="overlayPlay" class="overlay-play" type="button" aria-label="Avvia l'esibizione">
+            <span class="play-tri" aria-hidden="true"></span>
+          </button>
+          <p id="stageHint" class="stage-hint">Premi play e il palco si accende</p>
+        </div>
+
+        <div class="controls">
+          <button id="playBtn" class="play-btn" type="button" aria-label="Play">
+            <span class="ic-play" aria-hidden="true"></span>
+            <span class="ic-pause" aria-hidden="true"></span>
+          </button>
+          <span id="curTime" class="time">0:00</span>
+          <div class="seek-wrap">
+            <input id="seek" class="seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Posizione del brano">
+          </div>
+          <span id="durTime" class="time">0:00</span>
+          <span class="track-name"><span aria-hidden="true">♪</span> <span id="trackName"></span></span>
+        </div>
+      </section>
+
+      <!-- ============ 5 · GIURIA ============ -->
+      <section class="panel" data-panel="5" aria-labelledby="h5">
+        <div class="panel-head compact">
+          <p class="eyebrow">Passo 5 di 5</p>
+          <h1 id="h5">La giuria vota</h1>
+          <p class="lead">I giurati inquadrano il QR con lo smartphone e danno un voto da 1 a 10. Guarda i voti arrivare in tempo reale.</p>
+        </div>
+
+        <div class="jury-grid">
+          <div class="jury-card qr-card">
+            <h2 class="card-title">Telecomando dei giurati</h2>
+            <div id="qrBox" class="qr-box" aria-label="Codice QR per votare"></div>
+            <p class="qr-code">Codice sala: <b id="roomCode">—</b></p>
+            <p class="qr-url"><span id="remoteUrl">—</span></p>
+            <button id="copyLink" class="mini-btn" type="button">Copia link</button>
+            <p class="qr-help">Inquadra il QR con la fotocamera del telefono. Si apre il telecomando: ogni giurato sceglie un voto e lo invia.</p>
+          </div>
+
+          <div class="jury-card live-card">
+            <div class="live-head">
+              <span id="liveDot" class="live-dot" aria-hidden="true"></span>
+              <span id="sessionLabel">In attesa</span>
+            </div>
+            <div class="live-contestant">
+              <strong id="juryContestant">—</strong>
+              <small id="jurySong"></small>
+            </div>
+            <div class="live-stats">
+              <div class="stat"><b id="voteCount">0</b><span>voti</span></div>
+              <div class="stat"><b id="voteAvg">–</b><span>media</span></div>
+            </div>
+            <div id="dist" class="dist" aria-hidden="true"></div>
+            <p id="juryResult" class="jury-result" hidden></p>
+            <p id="juryMsg" class="jury-msg" role="status" aria-live="polite"></p>
+            <div class="live-actions">
+              <button id="closeVoteBtn" class="cta" type="button" disabled>Chiudi votazioni</button>
+            </div>
+          </div>
+
+          <div class="jury-card rank-card">
+            <h2 class="card-title">Classifica del festival</h2>
+            <ol id="ranking" class="ranking"><li class="rank-empty">Nessuna esibizione votata. Chiudi le votazioni per entrare in classifica.</li></ol>
+            <button id="resetRankBtn" class="text-btn" type="button">Azzera il festival</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wizard-foot">
+      <button id="backBtn" class="ghost-btn" type="button">← Indietro</button>
+      <div id="summary" class="summary"></div>
+      <button id="nextBtn" class="cta" type="button">Avanti →</button>
+    </footer>
+  </div>
+
+  <audio id="audio" preload="auto"></audio>
+  <script src="vendor/qrcode.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
