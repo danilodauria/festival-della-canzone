@@ -21,6 +21,15 @@ Con **Nuova esibizione** si torna al passo 1 per un altro cantante: la sala e la
 - Le sale della giuria si salvano su disco (`rooms.json`): nella cartella `.data/` del progetto per il sito web, nella cartella dati del programma per la versione desktop. Dopo un riavvio del server o del programma la sala, i voti e la classifica restano.
 - Per cambiare cartella dei dati: variabile d'ambiente `FESTIVAL_DATA_DIR`.
 
+## Albo d'oro ed esportazione
+
+- La classifica del festival si salva anche nel browser (memoria locale). Se la sala scade o si apre una sala nuova, il palco mostra l'**Albo d'oro** salvato, con data e ora.
+- Pulsanti nella scheda «Classifica del festival»:
+  - **Copia classifica** — testo semplice da incollare in una chat o in un messaggio.
+  - **Salva come immagine** — immagine PNG 1080 pixel con il podio e i voti, da condividere.
+  - **Scarica CSV** — tabella per Excel o Fogli Google.
+- I pulsanti si attivano solo quando c'è una classifica. **Azzera il festival** cancella anche l'albo salvato.
+
 ## Giuria da casa con lo smartphone
 
 - Il QR apre `remote.html?room=CODICE`. Ogni telefono riceve un identificativo anonimo e può votare una volta per esibizione (può cambiare voto finché le votazioni sono aperte).
@@ -78,7 +87,7 @@ Le stanze vivono in memoria e si salvano su disco; scadono dopo 12 ore di inatti
 
 ```
 public/
-  index.html, styles.css, app.js     procedura guidata, palco, giuria (QR, classifica)
+  index.html, styles.css, app.js     procedura guidata, palco, giuria (QR, classifica, albo d'oro)
   remote.html, remote.js             telecomando della giuria per smartphone
   sw.js, manifest.json               PWA offline
   vendor/qrcode.js                   generatore QR (qrcode-generator, licenza MIT)
