@@ -2,6 +2,8 @@
 
 /* ==================================================================
    Festival della Canzone — telecomando della giuria (smartphone)
+   Pensato per il Wi-Fi instabile: mostra quando la connessione cade,
+   riprova da solo l'invio del voto e conferma quando arriva.
    ================================================================== */
 
 const $ = (id) => document.getElementById(id);
@@ -11,7 +13,13 @@ let code = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').sl
 let state = null;
 let es = null;
 let sending = false;
-let vote = { sessionId: null, selected: null, sent: null };
+let vote = { sessionId: null, selected: null, sent: null, pending: null };
+let connDown = false;
+let lastEventAt = 0;
+let retryTimer = null;
+let note = '';
+
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /* --- identità del giurato (resta sul telefono) --- */
 
@@ -36,7 +44,12 @@ function loadVote() {
     if (raw) {
       const data = JSON.parse(raw);
       if (data && typeof data === 'object') {
-        vote = { sessionId: data.sessionId ?? null, selected: data.selected ?? null, sent: data.sent ?? null };
+        vote = {
+          sessionId: data.sessionId ?? null,
+          selected: data.selected ?? null,
+          sent: data.sent ?? null,
+          pending: data.pending ?? null,
+        };
       }
     }
   } catch { /* ignora */ }
@@ -58,6 +71,35 @@ function show(which) {
   document.body.classList.toggle('in-remote', which !== 'join');
 }
 
+/* --- avviso di connessione (sotto lo stato della sala) --- */
+
+const netEl = document.createElement('p');
+netEl.id = 'rNet';
+netEl.className = 'r-msg';
+netEl.setAttribute('role', 'status');
+netEl.setAttribute('aria-live', 'polite');
+netEl.style.cssText = 'color:#f6b352';
+netEl.hidden = true;
+$('rStatus').after(netEl);
+
+function paintNet() {
+  const offline = navigator.onLine === false;
+  if (!connDown && !offline) {
+    netEl.hidden = true;
+    netEl.textContent = '';
+    return;
+  }
+  netEl.hidden = false;
+  netEl.textContent = offline
+    ? 'Telefono offline: riprovo quando torna la rete…'
+    : 'Connessione instabile: riprovo…';
+}
+
+function setConn(down) {
+  connDown = down;
+  paintNet();
+}
+
 /* --- punteggi 1..10 --- */
 
 const scoresEl = $('rScores');
@@ -69,12 +111,21 @@ for (let n = 1; n <= 10; n++) {
   b.textContent = String(n);
   b.setAttribute('aria-label', `Voto ${n}`);
   b.addEventListener('click', () => {
-    if (!state || !state.open) return;
+    if (!state || !state.open || sending) return;
     vote.selected = n;
-    $('rMsg').textContent = '';
+    note = '';
+    if (vote.pending != null && vote.pending !== n) {
+      // Nuova scelta: il vecchio voto in attesa non si invia più.
+      vote.pending = null;
+      saveVote();
+    }
     updateVoteUi();
   });
   scoresEl.appendChild(b);
+}
+
+function setNote(text) {
+  note = text || '';
 }
 
 function updateVoteUi() {
@@ -83,18 +134,25 @@ function updateVoteUi() {
     const n = Number(b.dataset.score);
     b.classList.toggle('sel', vote.selected === n);
     b.classList.toggle('sent', vote.sent === n);
-    b.disabled = !open;
+    b.disabled = !open || sending;
   });
 
   const btn = $('rSend');
   if (!open) {
     btn.disabled = true;
+    btn.textContent = 'Votazioni chiuse';
+  } else if (sending) {
+    btn.disabled = true;
+    btn.textContent = 'Invio…';
   } else if (vote.selected == null) {
     btn.disabled = true;
     btn.textContent = 'Scegli un voto';
   } else if (vote.sent === vote.selected) {
     btn.disabled = true;
     btn.textContent = 'Voto inviato ✓';
+  } else if (vote.pending != null) {
+    btn.disabled = false;
+    btn.textContent = 'Riprova invio';
   } else if (vote.sent == null) {
     btn.disabled = false;
     btn.textContent = 'Invia voto';
@@ -103,10 +161,15 @@ function updateVoteUi() {
     btn.textContent = 'Cambia voto';
   }
 
-  if (vote.sent != null) {
-    $('rMsg').textContent = `Il tuo voto: ${vote.sent}`;
-  } else if (state && state.open) {
-    $('rMsg').textContent = '';
+  const msg = $('rMsg');
+  if (note) {
+    msg.textContent = note;
+  } else if (vote.pending != null && open) {
+    msg.textContent = `Nessuna connessione: il voto ${vote.pending} non è ancora arrivato. Riprovo da solo appena torna la rete.`;
+  } else if (vote.sent != null) {
+    msg.textContent = `Voto registrato: ${vote.sent}. Puoi cambiarlo finché le votazioni sono aperte.`;
+  } else {
+    msg.textContent = '';
   }
 }
 
@@ -114,12 +177,16 @@ function updateVoteUi() {
 
 function applyState(s) {
   state = s;
+  lastEventAt = Date.now();
+  connDown = false;
+  paintNet();
 
   $('rRoomCode').textContent = s.code;
 
   // Nuova esibizione: azzera il voto locale
   if (vote.sessionId !== s.sessionId) {
-    vote = { sessionId: s.sessionId, selected: null, sent: null };
+    vote = { sessionId: s.sessionId, selected: null, sent: null, pending: null };
+    note = '';
     saveVote();
   }
 
@@ -141,12 +208,19 @@ function applyState(s) {
     resultEl.hidden = true;
     countEl.textContent = s.count ? `${s.count} ${s.count === 1 ? 'voto ricevuto' : 'voti ricevuti'}` : 'Ancora nessun voto';
     updateVoteUi();
+    if (vote.pending != null && !sending) scheduleRetry(400);
     return;
   }
 
   // Votazioni chiuse o in attesa
   statusEl.classList.remove('open');
   voteBox.hidden = true;
+
+  if (vote.pending != null) {
+    // Le votazioni sono finite: il voto in attesa non può più partire.
+    vote.pending = null;
+    saveVote();
+  }
 
   if (s.lastTally && s.sessionId > 0) {
     statusEl.textContent = 'Votazioni chiuse';
@@ -163,9 +237,63 @@ function applyState(s) {
     resultEl.hidden = true;
     countEl.textContent = '';
   }
+  updateVoteUi();
 }
 
-/* --- connessione --- */
+/* --- connessione e aggiornamento dello stato --- */
+
+async function refreshState() {
+  if (!code) return false;
+  try {
+    const res = await fetch(`api/rooms/${code}`, { cache: 'no-store' });
+    if (res.status === 404) {
+      show('error');
+      $('rErrorText').textContent = 'La sala non esiste più. Controlla il codice o fai mostrare di nuovo il QR sul palco.';
+      return false;
+    }
+    if (!res.ok) throw new Error('http');
+    applyState(await res.json());
+    setConn(false);
+    return true;
+  } catch {
+    setConn(true);
+    return false;
+  }
+}
+
+function connectSse() {
+  if (!code) return;
+  if (es) {
+    try { es.close(); } catch { /* ignora */ }
+    es = null;
+  }
+  es = new EventSource(`api/rooms/${code}/events`);
+  es.onopen = () => {
+    lastEventAt = Date.now();
+    setConn(false);
+    if ($('rStatus').textContent.startsWith('Server non raggiungibile')) {
+      refreshState();
+    }
+    scheduleRetry(400);
+  };
+  es.onmessage = (ev) => {
+    try {
+      applyState(JSON.parse(ev.data));
+    } catch { /* messaggio non valido: ignora */ }
+  };
+  es.onerror = () => {
+    setConn(true);
+    if (!state || !state.open) {
+      $('rStatus').textContent = 'Connessione persa, riprovo…';
+    }
+    // Se il browser ha chiuso del tutto il collegamento, si riapre subito.
+    if (es && es.readyState === 2) {
+      setTimeout(() => {
+        if (code && document.visibilityState === 'visible') connectSse();
+      }, 1500);
+    }
+  };
+}
 
 async function connect() {
   if (!code) {
@@ -177,73 +305,131 @@ async function connect() {
   $('rStatus').textContent = 'Connessione…';
   loadVote();
 
-  try {
-    const res = await fetch(`api/rooms/${code}`, { cache: 'no-store' });
-    if (res.status === 404) {
-      show('error');
-      $('rErrorText').textContent = 'La sala non esiste più. Controlla il codice o fai mostrare di nuovo il QR sul palco.';
-      return;
-    }
-    if (!res.ok) throw new Error('http');
-    applyState(await res.json());
-  } catch {
-    $('rStatus').textContent = 'Server non raggiungibile. Riprovo…';
-  }
+  const ok = await refreshState();
+  if (!ok && !$('rError').hidden) return;
 
-  if (es) es.close();
-  es = new EventSource(`api/rooms/${code}/events`);
-  es.onopen = () => {
-    if ($('rStatus').textContent.startsWith('Server non raggiungibile')) {
-      $('rStatus').textContent = 'Connessione ripristinata';
-    }
-  };
-  es.onmessage = (ev) => {
-    try {
-      applyState(JSON.parse(ev.data));
-    } catch { /* messaggio non valido: ignora */ }
-  };
-  es.onerror = () => {
-    if (state && state.open) return; // EventSource riprova da solo
-    $('rStatus').textContent = 'Connessione persa, riprovo…';
-  };
+  connectSse();
+  scheduleRetry(600);
 }
 
-/* --- invio voto --- */
+/* --- invio del voto, con tentativi automatici --- */
 
-$('rSend').addEventListener('click', async () => {
-  if (sending || !state || !state.open || vote.selected == null) return;
-  sending = true;
-  const btn = $('rSend');
-  btn.disabled = true;
-  try {
-    const res = await fetch(`api/rooms/${code}/vote`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ voterId, score: vote.selected }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.ok) {
-      vote.sent = vote.selected;
-      saveVote();
-      $('rMsg').textContent = `Voto registrato: ${vote.sent}`;
-      updateVoteUi();
-    } else if (res.status === 409) {
-      $('rMsg').textContent = 'Le votazioni sono appena state chiuse.';
-      try {
-        const fresh = await fetch(`api/rooms/${code}`, { cache: 'no-store' });
-        if (fresh.ok) applyState(await fresh.json());
-      } catch { /* ignora */ }
-    } else {
-      $('rMsg').textContent = data.error || 'Invio non riuscito. Riprova.';
-      btn.disabled = false;
+function scheduleRetry(ms = 2500) {
+  if (retryTimer) return;
+  if (sending || !state || !state.open || vote.pending == null) return;
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    if (sending || !state || !state.open || vote.pending == null) return;
+    if (navigator.onLine === false) {
+      scheduleRetry(3000);
+      return;
     }
-  } catch {
-    $('rMsg').textContent = 'Nessuna connessione. Riprova tra poco.';
-    btn.disabled = false;
-  } finally {
-    sending = false;
+    sendVote(vote.pending, true);
+  }, ms);
+}
+
+async function sendVote(score, auto = false) {
+  if (sending || !code || !state || !state.open || score == null) return;
+  if (auto && navigator.onLine === false) {
+    scheduleRetry(3000);
+    return;
   }
+  sending = true;
+  note = '';
+  vote.selected = score;
+  updateVoteUi();
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt > 0) await delay(attempt === 1 ? 900 : 2200);
+    if (!state || !state.open) break;
+    try {
+      const res = await fetch(`api/rooms/${code}/vote`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ voterId, score }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        sending = false;
+        vote.sent = score;
+        vote.pending = null;
+        note = '';
+        saveVote();
+        setConn(false);
+        updateVoteUi();
+        return;
+      }
+      if (res.status === 409) {
+        sending = false;
+        vote.pending = null;
+        saveVote();
+        setNote('Le votazioni sono appena state chiuse.');
+        updateVoteUi();
+        refreshState();
+        return;
+      }
+      if (res.status >= 400 && res.status < 500) {
+        sending = false;
+        vote.pending = null;
+        saveVote();
+        setNote(data.error || 'Invio non riuscito. Riprova.');
+        updateVoteUi();
+        return;
+      }
+      // Errore del server (5xx): si riprova.
+    } catch {
+      setConn(true);
+    }
+  }
+
+  sending = false;
+  if (!state || !state.open) {
+    updateVoteUi();
+    return;
+  }
+  vote.pending = score;
+  vote.selected = score;
+  saveVote();
+  updateVoteUi();
+  scheduleRetry(2500);
+}
+
+$('rSend').addEventListener('click', () => {
+  if (vote.selected == null) return;
+  sendVote(vote.selected);
 });
+
+/* --- rete del telefono: eventi e controllo periodico --- */
+
+window.addEventListener('online', () => {
+  paintNet();
+  if (code) {
+    refreshState();
+    connectSse();
+  }
+  scheduleRetry(500);
+});
+
+window.addEventListener('offline', () => {
+  paintNet();
+  if (state && state.open) setConn(true);
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !code) return;
+  refreshState();
+  if (!es || es.readyState === 2) connectSse();
+  scheduleRetry(400);
+});
+
+// Controllo periodico: riapre il collegamento se si è chiuso e
+// riprova il voto in attesa. Non fa nulla quando il gioco è chiuso.
+setInterval(() => {
+  if (!code || document.visibilityState !== 'visible' || $('rMain').hidden) return;
+  if (!es || es.readyState === 2) connectSse();
+  if (Date.now() - lastEventAt > 60000) refreshState();
+  scheduleRetry(0);
+}, 12000);
 
 /* --- ingresso con codice --- */
 
