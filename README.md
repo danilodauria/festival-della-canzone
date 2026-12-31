@@ -1,0 +1,86 @@
+# Festival della Canzone
+
+Il gioco del festival della canzone: scegli un cantante, scegli il palco, porta la tua canzone. La giuria da casa vota con lo smartphone tramite un codice QR. Funziona come sito web (PWA, anche offline), come programma desktop per Windows (`.exe`) e Linux (`.deb`).
+
+> Nota sul nome: "Festival della Canzone" è un nome originale. Il gioco non usa nomi, loghi o marchi di festival o trasmissioni reali.
+
+## Come si gioca (procedura guidata a 5 passi)
+
+1. **Cantante** — quattro voci: Luna Vale (Pop), Marco Ferro (Rock), Aisha Moon (R&B / Soul), Nino Riva (Melodia).
+2. **Palco** — quattro scenografie: Arena, Neon Club, Teatro dell'Opera, Festival al Tramonto. Si può cambiare scena anche durante l'esibizione.
+3. **Canzone** — carica il tuo MP3 (o WAV, M4A, OGG; il file resta sul tuo dispositivo) oppure usa il brano strumentale di prova «Luci sul palco» (24 secondi, originale).
+4. **Esibizione** — il cantante sale sul palco: luci, fasci, pulviscolo ed equalizzatore seguono la musica. Play, pausa, avanzamento e ripetizione.
+5. **Giuria** — il palco mostra un QR e un codice sala. I giurati aprono il telecomando sullo smartphone, scelgono un voto da 1 a 10 e lo inviano. Sul palco arrivano in tempo reale: numero di voti, media, grafico dei voti da 1 a 10, classifica del festival.
+
+Con **Nuova esibizione** si torna al passo 1 per un altro cantante: la sala e la classifica restano. **Azzera il festival** cancella la classifica.
+
+## Giuria da casa con lo smartphone
+
+- Il QR apre `remote.html?room=CODICE`. Ogni telefono riceve un identificativo anonimo e può votare una volta per esibizione (può cambiare voto finché le votazioni sono aperte).
+- I telefoni devono poter raggiungere il palco:
+  - **Stessa rete Wi-Fi** (programma desktop o `npm start` sul tuo computer): il QR usa in automatico l'indirizzo IP locale del computer.
+  - **Sito online** (es. pubblicato su un server): il QR usa l'indirizzo pubblico del sito.
+- Senza connessione il palco funziona lo stesso (PWA in cache). Le votazioni via telefono richiedono il collegamento al server.
+
+## Avvio rapido (PWA / web)
+
+Requisiti: Node.js 22 o più recente.
+
+```bash
+npm install        # solo per gli strumenti desktop; il gioco web non ha dipendenze
+npm start          # apre il server su http://localhost:3008
+```
+
+Nel browser: `http://localhost:3008`. Per installare la PWA come app usa il pulsante di installazione del browser (o "Aggiungi a schermata Home" sullo smartphone). Il service worker (`public/sw.js`) salva in cache cantanti, palchi, brano di prova e telecomando: dopo la prima visita il gioco funziona anche offline.
+
+## Programma desktop (`.exe` e `.deb`)
+
+Il guscio Electron (`desktop/main.cjs`) avvia il server locale (anche per i telefoni in Wi-Fi) e apre la finestra di gioco.
+
+```bash
+npm install
+npm run desktop          # esegue il programma senza creare il pacchetto
+npm run dist:linux       # crea dist/Festival-della-Canzone-1.0.0-linux-amd64.deb
+npm run dist:win         # crea l'eseguibile Windows (portable + installer NSIS)
+```
+
+La build Windows va fatta su Windows (o con il workflow GitHub). Il workflow `.github/workflows/desktop.yml` crea automaticamente `.deb` (Ubuntu) e `.exe` (Windows) a ogni tag `v*` o avviandolo a mano da **Actions → Desktop → Run workflow**; i file si scaricano dagli artefatti del workflow.
+
+## API del server (giuria)
+
+| Metodo | Percorso | Uso |
+| --- | --- | --- |
+| `POST` | `/api/rooms` | crea una sala, restituisce `code` e `hostKey` |
+| `GET` | `/api/rooms/:code` | stato della sala (voti, media, distribuzione, classifica) |
+| `GET` | `/api/rooms/:code/events` | flusso in tempo reale (Server-Sent Events) |
+| `POST` | `/api/rooms/:code/open` | apre le votazioni per un'esibizione (`hostKey`, `contestant`) |
+| `POST` | `/api/rooms/:code/vote` | invia il voto (`voterId`, `score` da 1 a 10) |
+| `POST` | `/api/rooms/:code/close` | chiude le votazioni e aggiunge il risultato in classifica (`hostKey`) |
+| `POST` | `/api/rooms/:code/reset` | azzera la classifica (`hostKey`) |
+| `GET` | `/api/network` | indirizzi IP locali (per il QR in Wi-Fi) |
+
+Le stanze vivono in memoria e scadono dopo 12 ore di inattività. Il server non usa dipendenze esterne.
+
+## Struttura
+
+```
+public/
+  index.html, styles.css, app.js     procedura guidata, palco, giuria (QR, classifica)
+  remote.html, remote.js             telecomando della giuria per smartphone
+  sw.js, manifest.json               PWA offline
+  vendor/qrcode.js                   generatore QR (qrcode-generator, licenza MIT)
+  img/                               cantanti, scenografie, icone
+lib/demo-audio.mjs                   genera in memoria il brano di prova «Luci sul palco»
+server.mjs                           server HTTP + API giuria
+desktop/main.cjs                     guscio Electron
+electron-builder.yml                 configurazione pacchetti .deb / .exe
+.github/workflows/desktop.yml        build automatica .exe e .deb
+```
+
+## Crediti e licenze
+
+- Codice: licenza MIT (vedi `LICENSE`).
+- `public/vendor/qrcode.js`: QR Code Generator per JavaScript di Kazuhiko Arase, licenza MIT.
+- Immagini dei cantanti e delle scenografie: generate con intelligenza artificiale per questo progetto.
+- Brano «Luci sul palco»: strumentale originale generato da `lib/demo-audio.mjs`, libero da diritti.
+- La tua canzone resta tua: il file caricato non viene mai inviato in rete.
