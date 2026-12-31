@@ -14,6 +14,13 @@ Il gioco del festival della canzone: scegli un cantante, scegli il palco, porta 
 
 Con **Nuova esibizione** si torna al passo 1 per un altro cantante: la sala e la classifica restano. **Azzera il festival** cancella la classifica.
 
+## Ripresa della partita
+
+- Il palco ricorda nel browser cantante, scenografia, brano di prova, passo della procedura e sala della giuria. Dopo una ricarica della pagina torni dove eri, con il QR e i voti in tempo reale.
+- Il file MP3 caricato non si può rileggere dopo la ricarica (per sicurezza il browser non lo conserva): il palco torna al passo Canzone e chiede di sceglierlo di nuovo.
+- Le sale della giuria si salvano su disco (`rooms.json`): nella cartella `.data/` del progetto per il sito web, nella cartella dati del programma per la versione desktop. Dopo un riavvio del server o del programma la sala, i voti e la classifica restano.
+- Per cambiare cartella dei dati: variabile d'ambiente `FESTIVAL_DATA_DIR`.
+
 ## Giuria da casa con lo smartphone
 
 - Il QR apre `remote.html?room=CODICE`. Ogni telefono riceve un identificativo anonimo e può votare una volta per esibizione (può cambiare voto finché le votazioni sono aperte).
@@ -35,7 +42,7 @@ Nel browser: `http://localhost:3008`. Per installare la PWA come app usa il puls
 
 ## Programma desktop (`.exe` e `.deb`)
 
-Il guscio Electron (`desktop/main.cjs`) avvia il server locale (anche per i telefoni in Wi-Fi) e apre la finestra di gioco.
+Il guscio Electron (`desktop/main.cjs`) avvia il server locale (anche per i telefoni in Wi-Fi) e apre la finestra di gioco. Usa la porta 3008 (se occupata, una porta libera) e salva i dati della giuria nella sua cartella dati.
 
 ```bash
 npm install
@@ -65,7 +72,7 @@ La build Windows va fatta su Windows (o con il workflow GitHub). Il workflow `.g
 | `POST` | `/api/rooms/:code/reset` | azzera la classifica (`hostKey`) |
 | `GET` | `/api/network` | indirizzi IP locali (per il QR in Wi-Fi) |
 
-Le stanze vivono in memoria e scadono dopo 12 ore di inattività. Il server non usa dipendenze esterne.
+Le stanze vivono in memoria e si salvano su disco; scadono dopo 12 ore di inattività. Il server non usa dipendenze esterne.
 
 ## Struttura
 
@@ -77,7 +84,8 @@ public/
   vendor/qrcode.js                   generatore QR (qrcode-generator, licenza MIT)
   img/                               cantanti, scenografie, icone (icon.svg + PNG)
 lib/demo-audio.mjs                   genera in memoria il brano di prova «Luci sul palco»
-server.mjs                           server HTTP + API giuria
+server.mjs                           server HTTP + API giuria + salvataggio stanze
+.data/rooms.json                     stanze salvate (creata dal server, non nel repository)
 desktop/main.cjs                     guscio Electron
 electron-builder.yml                 configurazione pacchetti .deb / .exe
 .github/workflows/desktop.yml        build automatica .exe e .deb + release

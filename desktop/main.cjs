@@ -12,8 +12,16 @@ let httpServer = null;
 async function startLocalServer() {
   const serverPath = path.join(__dirname, '..', 'server.mjs');
   const mod = await import(pathToFileURL(serverPath).href);
-  const info = await mod.startServer({ port: 0, host: '0.0.0.0', quiet: true });
-  return info;
+  // I dati della giuria si salvano nella cartella del programma: la partita
+  // riprende dopo la chiusura. La porta resta la stessa per ritrovare le
+  // scelte del palco salvate nel browser (porta di riserva se e occupata).
+  const dataDir = path.join(app.getPath('userData'), 'dati-giuria');
+  const preferred = Number(process.env.PORT || 3008);
+  try {
+    return await mod.startServer({ port: preferred, host: '0.0.0.0', quiet: true, dataDir });
+  } catch {
+    return mod.startServer({ port: 0, host: '0.0.0.0', quiet: true, dataDir });
+  }
 }
 
 function createWindow(port) {
