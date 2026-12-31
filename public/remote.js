@@ -100,6 +100,11 @@ function setConn(down) {
   paintNet();
 }
 
+/* --- nome del giurato (facoltativo, resta sul telefono) --- */
+
+let voterName = '';
+try { voterName = localStorage.getItem('fdc_voter_name') || ''; } catch { /* ignora */ }
+
 /* --- punteggi 1..10 --- */
 
 const scoresEl = $('rScores');
@@ -182,6 +187,9 @@ function applyState(s) {
   paintNet();
 
   $('rRoomCode').textContent = s.code;
+  $('rPrivacy').textContent = s.showVotes
+    ? 'Sul palco i voti singoli si vedono con il tuo nome.'
+    : 'Voto segreto: sul palco si vede solo la media.';
 
   // Nuova esibizione: azzera il voto locale
   if (vote.sessionId !== s.sessionId) {
@@ -346,7 +354,7 @@ async function sendVote(score, auto = false) {
       const res = await fetch(`api/rooms/${code}/vote`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ voterId, score }),
+        body: JSON.stringify({ voterId, score, name: voterName }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
@@ -393,6 +401,15 @@ async function sendVote(score, auto = false) {
   updateVoteUi();
   scheduleRetry(2500);
 }
+
+/* --- nome del giurato --- */
+
+const nameInput = $('rName');
+nameInput.value = voterName;
+nameInput.addEventListener('input', () => {
+  voterName = nameInput.value.replace(/\s+/g, ' ').trim().slice(0, 24);
+  try { localStorage.setItem('fdc_voter_name', voterName); } catch { /* ignora */ }
+});
 
 $('rSend').addEventListener('click', () => {
   if (vote.selected == null) return;
