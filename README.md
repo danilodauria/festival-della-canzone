@@ -54,6 +54,14 @@ Con **Nuova esibizione** si torna al passo 1 per un altro cantante: la sala e la
   - **Sito online** (es. pubblicato su un server): il QR usa l'indirizzo pubblico del sito.
 - Senza connessione il palco funziona lo stesso (PWA in cache). Le votazioni via telefono richiedono il collegamento al server.
 
+### Telecomando con Wi-Fi instabile
+
+- Il telecomando mostra un avviso quando la connessione cade («Connessione instabile: riprovo…» o «Telefono offline…») e lo toglie quando torna.
+- Se l'invio del voto non riesce, il telefono riprova da solo (fino a 3 tentativi). Se ancora non basta, il voto resta in attesa con il pulsante **Riprova invio** e parte da solo appena torna la rete o si riapre il collegamento.
+- Dopo l'invio compare **Voto inviato ✓** e «Voto registrato: N. Puoi cambiarlo finché le votazioni sono aperte.».
+- Se le votazioni si chiudono mentre un voto è in attesa, il telecomando avvisa e mostra il risultato.
+- Il collegamento si riapre da solo: quando si riaccende lo schermo del telefono, quando torna la rete e con un controllo periodico.
+
 ## Avvio rapido (PWA / web)
 
 Requisiti: Node.js 22 o più recente.
@@ -104,7 +112,7 @@ Le stanze vivono in memoria e si salvano su disco; scadono dopo 12 ore di inatti
 ```
 public/
   index.html, styles.css, app.js     procedura guidata, scaletta, palco, giuria (QR, classifica, albo d'oro, schermo intero)
-  remote.html, remote.js             telecomando della giuria per smartphone
+  remote.html, remote.js             telecomando della giuria per smartphone (riprova da solo)
   sw.js, manifest.json               PWA offline
   vendor/qrcode.js                   generatore QR (qrcode-generator, licenza MIT)
   img/                               cantanti, scenografie, icone (icon.svg + PNG)
