@@ -82,6 +82,7 @@ function publicState(room) {
     dist: t.dist,
     lastTally: room.lastTally,
     ranking: room.ranking,
+    remainingMs: room.open && room.deadline ? Math.max(0, room.deadline - Date.now()) : null,
     showVotes: Boolean(room.showVotes),
     votes: room.showVotes
       ? Object.values(room.votes)
@@ -105,10 +106,64 @@ function broadcast(room) {
   }
 }
 
+function clearRoomTimer(room) {
+  if (room.timer) {
+    clearTimeout(room.timer);
+    room.timer = null;
+  }
+}
+
+/** Chiude le votazioni, registra il risultato in classifica e avvisa i telefoni. */
+function closeRoom(room) {
+  clearRoomTimer(room);
+  room.deadline = null;
+  if (!room.open) return false;
+  const t = tallyOf(room);
+  room.open = false;
+  const entry = {
+    id: room.sessionId,
+    name: room.contestant ? room.contestant.name : 'Cantante',
+    avatarId: room.contestant ? room.contestant.avatarId || '' : '',
+    genre: room.contestant ? room.contestant.genre : '',
+    scene: room.contestant ? room.contestant.scene || '' : '',
+    song: room.contestant ? room.contestant.song : '',
+    avg: t.avg,
+    count: t.count,
+    dist: t.dist,
+    at: Date.now(),
+  };
+  room.lastTally = entry;
+  if (t.count > 0) {
+    room.ranking.push(entry);
+    room.ranking.sort((a, b) => (b.avg - a.avg) || (b.count - a.count) || (a.at - b.at));
+    if (room.ranking.length > 50) room.ranking.length = 50;
+  }
+  broadcast(room);
+  return true;
+}
+
+function scheduleRoomClose(room) {
+  clearRoomTimer(room);
+  if (!room.open || !room.deadline) return;
+  const ms = Math.max(0, room.deadline - Date.now());
+  room.timer = setTimeout(() => {
+    room.timer = null;
+    if (!room.open || !room.deadline) return;
+    if (Date.now() >= room.deadline - 20) closeRoom(room);
+    else scheduleRoomClose(room);
+  }, Math.min(ms + 25, 3600 * 1000));
+  if (room.timer.unref) room.timer.unref();
+}
+
+function expireRoom(room) {
+  if (room.open && room.deadline && Date.now() >= room.deadline) closeRoom(room);
+}
+
 function getRoom(code) {
   const room = rooms.get(String(code || '').toUpperCase());
   if (!room) return null;
   room.updatedAt = Date.now();
+  expireRoom(room);
   return room;
 }
 
@@ -118,6 +173,7 @@ setInterval(() => {
   let changed = false;
   for (const [code, room] of rooms) {
     if (now - room.updatedAt > ROOM_TTL_MS) {
+      clearRoomTimer(room);
       for (const res of room.clients) {
         try { res.end(); } catch { /* ignora */ }
       }
@@ -149,6 +205,7 @@ function roomsSnapshot() {
       updatedAt: room.updatedAt,
       sessionId: room.sessionId,
       open: room.open,
+      deadline: room.deadline || null,
       showVotes: Boolean(room.showVotes),
       contestant: room.contestant,
       votes: room.votes,
@@ -192,13 +249,21 @@ async function loadRooms() {
         updatedAt: Number(r.updatedAt) || now,
         sessionId: Number(r.sessionId) || 0,
         open: Boolean(r.open),
+        deadline: Number(r.deadline) || null,
         showVotes: Boolean(r.showVotes),
         contestant: r.contestant || null,
         votes: Object.assign(Object.create(null), r.votes || {}),
         lastTally: r.lastTally || null,
         ranking: Array.isArray(r.ranking) ? r.ranking : [],
         clients: new Set(),
+        timer: null,
       });
+    }
+    for (const room of rooms.values()) {
+      if (room.open && room.deadline) {
+        if (room.deadline <= Date.now()) expireRoom(room);
+        else scheduleRoomClose(room);
+      }
     }
   } catch { /* nessun file salvato: si parte da zero */ }
 }
@@ -277,19 +342,21 @@ async function handleApi(req, res, url) {
       updatedAt: Date.now(),
       sessionId: 0,
       open: false,
+      deadline: null,
       showVotes: false,
       contestant: null,
       votes: Object.create(null),
       lastTally: null,
       ranking: [],
       clients: new Set(),
+      timer: null,
     };
     rooms.set(code, room);
     scheduleSave();
     return sendJson(res, 201, { code, hostKey: room.hostKey });
   }
 
-  const match = /^\/api\/rooms\/([A-Za-z0-9]{1,8})(?:\/(events|open|close|vote|reset|show))?$/.exec(pathname);
+  const match = /^\/api\/rooms\/([A-Za-z0-9]{1,8})(?:\/(events|open|close|vote|reset|show|reopen|discard|timer))?$/.exec(pathname);
   if (!match) return sendJson(res, 404, { error: 'Risorsa non trovata' });
 
   const room = getRoom(match[1]);
@@ -335,12 +402,15 @@ async function handleApi(req, res, url) {
   if (action === 'open') {
     if (!hostOk(room, body)) return sendJson(res, 403, { error: 'Chiave del palco non valida' });
     const c = body.contestant && typeof body.contestant === 'object' ? body.contestant : {};
+    clearRoomTimer(room);
+    room.deadline = null;
     room.sessionId += 1;
     room.open = true;
     room.votes = Object.create(null);
     room.lastTally = null;
     room.contestant = {
       name: cleanText(c.name, 60) || 'Cantante',
+      avatarId: cleanText(c.avatarId, 24),
       genre: cleanText(c.genre, 40),
       scene: cleanText(c.scene, 60),
       song: cleanText(c.song, 90),
@@ -352,32 +422,61 @@ async function handleApi(req, res, url) {
   // Chiude le votazioni e registra il risultato in classifica
   if (action === 'close') {
     if (!hostOk(room, body)) return sendJson(res, 403, { error: 'Chiave del palco non valida' });
-    if (room.open) {
-      const t = tallyOf(room);
-      room.open = false;
-      const entry = {
-        id: room.sessionId,
-        name: room.contestant ? room.contestant.name : 'Cantante',
-        genre: room.contestant ? room.contestant.genre : '',
-        song: room.contestant ? room.contestant.song : '',
-        avg: t.avg,
-        count: t.count,
-        dist: t.dist,
-        at: Date.now(),
-      };
-      room.lastTally = entry;
-      if (t.count > 0) {
-        room.ranking.push(entry);
-        room.ranking.sort((a, b) => (b.avg - a.avg) || (b.count - a.count) || (a.at - b.at));
-        if (room.ranking.length > 50) room.ranking.length = 50;
-      }
-      broadcast(room);
+    closeRoom(room);
+    return sendJson(res, 200, publicState(room));
+  }
+
+  // Riapre l'ultima votazione chiusa e toglie il suo risultato dalla classifica
+  if (action === 'reopen') {
+    if (!hostOk(room, body)) return sendJson(res, 403, { error: 'Chiave del palco non valida' });
+    if (room.open) return sendJson(res, 200, publicState(room));
+    if (!room.lastTally) return sendJson(res, 409, { error: 'Nessuna votazione da riaprire' });
+    const id = room.lastTally.id;
+    room.ranking = room.ranking.filter((r) => r.id !== id);
+    room.open = true;
+    room.lastTally = null;
+    room.deadline = null;
+    clearRoomTimer(room);
+    broadcast(room);
+    return sendJson(res, 200, publicState(room));
+  }
+
+  // Toglie l'ultimo risultato dalla classifica (senza riaprire le votazioni)
+  if (action === 'discard') {
+    if (!hostOk(room, body)) return sendJson(res, 403, { error: 'Chiave del palco non valida' });
+    if (room.open) return sendJson(res, 409, { error: 'Prima chiudi le votazioni' });
+    if (!room.lastTally) return sendJson(res, 409, { error: 'Nessun risultato da togliere' });
+    const id = room.lastTally.id;
+    room.ranking = room.ranking.filter((r) => r.id !== id);
+    room.lastTally = null;
+    room.votes = Object.create(null);
+    room.deadline = null;
+    clearRoomTimer(room);
+    broadcast(room);
+    return sendJson(res, 200, publicState(room));
+  }
+
+  // Timer delle votazioni: chiude da solo quando scade il tempo
+  if (action === 'timer') {
+    if (!hostOk(room, body)) return sendJson(res, 403, { error: 'Chiave del palco non valida' });
+    expireRoom(room);
+    if (!room.open) return sendJson(res, 409, { error: 'Le votazioni non sono aperte' });
+    const secs = Number(body.seconds);
+    if (body.seconds == null || !Number.isFinite(secs) || secs <= 0) {
+      room.deadline = null;
+      clearRoomTimer(room);
+    } else {
+      const clamped = Math.min(3600, Math.max(5, Math.round(secs)));
+      room.deadline = Date.now() + clamped * 1000;
+      scheduleRoomClose(room);
     }
+    broadcast(room);
     return sendJson(res, 200, publicState(room));
   }
 
   // Voto di un giurato (dal telecomando)
   if (action === 'vote') {
+    expireRoom(room);
     if (!room.open) return sendJson(res, 409, { error: 'Le votazioni sono chiuse' });
     const voterId = cleanText(body.voterId, 64);
     const voterName = cleanText(body.name, 24);
@@ -405,6 +504,8 @@ async function handleApi(req, res, url) {
   // Azzera la classifica del festival
   if (action === 'reset') {
     if (!hostOk(room, body)) return sendJson(res, 403, { error: 'Chiave del palco non valida' });
+    clearRoomTimer(room);
+    room.deadline = null;
     room.ranking = [];
     room.lastTally = null;
     room.votes = Object.create(null);
