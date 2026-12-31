@@ -5,7 +5,8 @@
  * Nessuna dipendenza esterna: si avvia con `node server.mjs` oppure da Electron.
  */
 import { createServer } from 'node:http';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile, stat, writeFile, rename, mkdir } from 'node:fs/promises';
+import { writeFileSync, renameSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomBytes, randomInt } from 'node:crypto';
@@ -21,8 +22,8 @@ const MIME = {
   '.json': 'application/json; charset=utf-8',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.jpeg': 'image/jpeg',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
@@ -86,6 +87,7 @@ function publicState(room) {
 
 function broadcast(room) {
   room.updatedAt = Date.now();
+  scheduleSave();
   if (!room.clients.size) return;
   const payload = `data: ${JSON.stringify(publicState(room))}\n\n`;
   for (const res of room.clients) {
@@ -107,15 +109,96 @@ function getRoom(code) {
 // Pulizia periodica delle stanze abbandonate
 setInterval(() => {
   const now = Date.now();
+  let changed = false;
   for (const [code, room] of rooms) {
     if (now - room.updatedAt > ROOM_TTL_MS) {
       for (const res of room.clients) {
         try { res.end(); } catch { /* ignora */ }
       }
       rooms.delete(code);
+      changed = true;
     }
   }
+  if (changed) scheduleSave();
 }, 30 * 60 * 1000).unref();
+
+/* ------------------------------------------------------------------
+   Salvataggio delle stanze su disco
+   Serve a riprendere la partita dopo un riavvio del server o del
+   programma desktop. Le stanze scadute non si salvano.
+   ------------------------------------------------------------------ */
+
+let dataFile = null;
+let saveTimer = null;
+
+function roomsSnapshot() {
+  const now = Date.now();
+  const list = [];
+  for (const room of rooms.values()) {
+    if (now - room.updatedAt > ROOM_TTL_MS) continue;
+    list.push({
+      code: room.code,
+      hostKey: room.hostKey,
+      createdAt: room.createdAt,
+      updatedAt: room.updatedAt,
+      sessionId: room.sessionId,
+      open: room.open,
+      contestant: room.contestant,
+      votes: room.votes,
+      lastTally: room.lastTally,
+      ranking: room.ranking,
+    });
+  }
+  return JSON.stringify({ savedAt: now, rooms: list });
+}
+
+function saveRoomsSync() {
+  if (!dataFile) return;
+  try {
+    const tmp = dataFile + '.tmp';
+    writeFileSync(tmp, roomsSnapshot(), 'utf8');
+    renameSync(tmp, dataFile);
+  } catch { /* disco non disponibile: si continua in memoria */ }
+}
+
+function scheduleSave() {
+  if (!dataFile || saveTimer) return;
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    saveRoomsSync();
+  }, 200);
+  if (saveTimer.unref) saveTimer.unref();
+}
+
+async function loadRooms() {
+  if (!dataFile) return;
+  try {
+    const parsed = JSON.parse(await readFile(dataFile, 'utf8'));
+    const now = Date.now();
+    for (const r of parsed.rooms || []) {
+      if (!r || typeof r.code !== 'string' || typeof r.hostKey !== 'string') continue;
+      if (now - Number(r.updatedAt || 0) > ROOM_TTL_MS) continue;
+      rooms.set(r.code, {
+        code: r.code,
+        hostKey: r.hostKey,
+        createdAt: Number(r.createdAt) || now,
+        updatedAt: Number(r.updatedAt) || now,
+        sessionId: Number(r.sessionId) || 0,
+        open: Boolean(r.open),
+        contestant: r.contestant || null,
+        votes: Object.assign(Object.create(null), r.votes || {}),
+        lastTally: r.lastTally || null,
+        ranking: Array.isArray(r.ranking) ? r.ranking : [],
+        clients: new Set(),
+      });
+    }
+  } catch { /* nessun file salvato: si parte da zero */ }
+}
+
+process.on('exit', () => {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveRoomsSync();
+});
 
 /* ------------------------------------------------------------------
    Utilità HTTP
@@ -193,6 +276,7 @@ async function handleApi(req, res, url) {
       clients: new Set(),
     };
     rooms.set(code, room);
+    scheduleSave();
     return sendJson(res, 201, { code, hostKey: room.hostKey });
   }
 
@@ -455,10 +539,19 @@ const server = createServer(async (req, res) => {
 
 /**
  * Avvia il server.
- * @param {{port?: number, host?: string, quiet?: boolean}} [options]
+ * @param {{port?: number, host?: string, quiet?: boolean, dataDir?: string | null}} [options]
+ *   dataDir: cartella del file `rooms.json`; `null` disattiva il salvataggio su disco.
  * @returns {Promise<{server: import('node:http').Server, port: number}>}
  */
-export function startServer({ port = Number(process.env.PORT || 3008), host = '0.0.0.0', quiet = false } = {}) {
+export async function startServer({ port = Number(process.env.PORT || 3008), host = '0.0.0.0', quiet = false, dataDir } = {}) {
+  const dir = dataDir === undefined
+    ? (process.env.FESTIVAL_DATA_DIR || join(dirname(fileURLToPath(import.meta.url)), '.data'))
+    : dataDir;
+  dataFile = dir ? join(dir, 'rooms.json') : null;
+  if (dataFile) {
+    try { await mkdir(dir, { recursive: true }); } catch { dataFile = null; }
+  }
+  await loadRooms();
   return new Promise((resolvePromise, reject) => {
     const onError = (err) => reject(err);
     server.once('error', onError);
