@@ -93,6 +93,36 @@ const state = {
   remoteUrl: '',
 };
 
+/* --- Memoria delle scelte: riprende la partita dopo una ricarica --- */
+
+const STORE_KEY = 'fdc_palco_v1';
+let ready = false;
+
+function savePalco() {
+  if (!ready) return;
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      step: state.step,
+      avatarId: state.avatar ? state.avatar.id : null,
+      sceneId: state.scene ? state.scene.id : null,
+      track: state.track ? { key: state.track.key, name: state.track.name } : null,
+      room: state.room ? { code: state.room.code, hostKey: state.room.hostKey } : null,
+      perfId: state.perfId,
+    }));
+  } catch { /* memoria locale non disponibile: si gioca lo stesso */ }
+}
+
+function loadPalco() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    return data && typeof data === 'object' ? data : null;
+  } catch {
+    return null;
+  }
+}
+
 const $ = (id) => document.getElementById(id);
 
 const stage = $('stage');
@@ -233,6 +263,7 @@ function syncSelection() {
     trackStatus.textContent = 'Scegli il brano di prova oppure carica un tuo file audio.';
   }
   updateFooter();
+  savePalco();
 }
 
 /* ------------------------------------------------------------------
@@ -295,6 +326,7 @@ function goToStep(n) {
   });
   updateStepper();
   updateFooter();
+  savePalco();
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
 
   if (n === 4) prepareStage();
@@ -677,7 +709,9 @@ async function enterJury() {
         if (!res.ok) throw new Error('room');
         state.room = await res.json();
         renderQr();
+        savePalco();
       }
+      renderQr();
 
       if (state.perfId == null) {
         const res = await postJson(`api/rooms/${state.room.code}/open`, {
@@ -687,6 +721,7 @@ async function enterJury() {
         if (!res.ok) throw new Error('open');
         state.serverState = await res.json();
         state.perfId = state.serverState.sessionId;
+        savePalco();
         connectSse();
       } else if (!state.sse) {
         connectSse();
@@ -700,6 +735,7 @@ async function enterJury() {
       state.room = null;
       state.perfId = null;
       state.serverState = null;
+      savePalco();
     }
   }
 
@@ -821,9 +857,70 @@ if ('serviceWorker' in navigator) {
    Avvio
    ------------------------------------------------------------------ */
 
+async function boot() {
+  const saved = loadPalco();
+  let lostFile = false;
+  let roomLost = false;
+
+  if (saved) {
+    const av = AVATARS.find((a) => a.id === saved.avatarId);
+    if (av) state.avatar = av;
+    const sc = SCENES.find((s) => s.id === saved.sceneId);
+    if (sc) state.scene = sc;
+
+    if (saved.track && saved.track.key === 'demo') {
+      state.track = DEMO_TRACK;
+      $('demoBtn').classList.add('selected');
+    } else if (saved.track && saved.track.key === 'file') {
+      // Il file scelto non si può rileggere dopo la ricarica: si chiede di nuovo.
+      lostFile = true;
+    }
+
+    if (saved.room && saved.room.code && saved.room.hostKey) {
+      if (lostFile) {
+        roomLost = true;
+      } else {
+        try {
+          const res = await fetch(`api/rooms/${encodeURIComponent(saved.room.code)}`);
+          if (res.ok) {
+            const remote = await res.json();
+            state.room = { code: saved.room.code, hostKey: saved.room.hostKey };
+            state.serverState = remote;
+            state.perfId = remote.sessionId > 0 ? remote.sessionId : null;
+          } else {
+            roomLost = true;
+          }
+        } catch {
+          // Server non raggiungibile (offline): si tiene la sala salvata e si riprova.
+          state.room = { code: saved.room.code, hostKey: saved.room.hostKey };
+          state.perfId = saved.perfId == null ? null : saved.perfId;
+        }
+      }
+    }
+  }
+
+  syncSelection();
+
+  let target = Number(saved && saved.step) || 1;
+  if (target >= 4 && !state.track) target = 3;
+  if (target === 5 && !state.room) target = state.track ? 4 : 3;
+  if (target < 1 || target > STEP_COUNT) target = 1;
+
+  if (lostFile) {
+    trackStatus.classList.remove('error');
+    trackStatus.textContent = 'Dopo la ricarica il file audio va scelto di nuovo: carica il tuo MP3 oppure usa il brano di prova.';
+  }
+  if (roomLost) {
+    $('juryMsg').textContent = "La sala della giuria non c'è più: al passo Giuria ne creo una nuova.";
+  }
+
+  ready = true;
+  goToStep(target);
+}
+
 renderAvatars();
 renderScenes();
 renderPills();
 syncSelection();
 updateOnlineBadge();
-goToStep(1);
+boot();
