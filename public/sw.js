@@ -1,5 +1,5 @@
 /* Service worker del Festival della Canzone: gioco disponibile anche offline. */
-const CACHE = 'festival-canzone-v14';
+const CACHE = 'festival-canzone-v15';
 
 const ASSETS = [
   './',
@@ -35,7 +35,6 @@ const ASSETS = [
   './img/scene-tramonto.webp',
   './img/icon-192.png',
   './img/icon-512.png',
-  './audio/demo-palco.wav',
 ];
 
 self.addEventListener('install', (event) => {
