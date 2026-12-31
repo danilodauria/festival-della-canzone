@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0812">
+  <meta name="description" content="Telecomando della giuria del Festival della Canzone: vota il cantante da 1 a 10.">
+  <title>Giuria · Festival della Canzone</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0812'/%3E%3Cpath d='M16 5l9 11-9 11-9-11z' fill='%23e8c37a'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="img/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="remote-body">
+  <header class="topbar remote-top">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">◆</span>
+      <span class="brand-name">Festival della Canzone</span>
+    </div>
+    <span class="remote-role">Giuria</span>
+  </header>
+
+  <main class="remote">
+    <!-- Ingresso con codice (se non arrivi dal QR) -->
+    <section id="rJoin" class="r-card" hidden>
+      <h1>Entra nella sala</h1>
+      <p class="r-text">Inquadra il QR mostrato sul palco, oppure scrivi qui il codice della sala.</p>
+      <form id="rJoinForm" class="r-join">
+        <input id="rCodeInput" class="r-input" maxlength="5" inputmode="latin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Codice" aria-label="Codice sala">
+        <button type="submit" class="r-send">Entra</button>
+      </form>
+    </section>
+
+    <!-- Telecomando -->
+    <section id="rMain" class="r-card" hidden>
+      <div class="r-room">Sala <b id="rRoomCode">—</b></div>
+      <p id="rStatus" class="r-status" role="status">Connessione…</p>
+      <p id="rContestant" class="r-contestant" hidden></p>
+
+      <div id="rVote" hidden>
+        <p class="r-prompt">Il tuo voto</p>
+        <div id="rScores" class="r-scores" role="group" aria-label="Voto da 1 a 10"></div>
+        <button id="rSend" class="r-send r-send-big" type="button" disabled>Invia voto</button>
+        <p id="rMsg" class="r-msg" role="status" aria-live="polite"></p>
+      </div>
+
+      <p id="rResult" class="r-result" hidden></p>
+      <p id="rCount" class="r-count"></p>
+    </section>
+
+    <!-- Errore sala -->
+    <section id="rError" class="r-card" hidden>
+      <h1>Sala non trovata</h1>
+      <p id="rErrorText" class="r-text">Controlla il codice della sala o chiedi di mostrarti di nuovo il QR.</p>
+      <button id="rRetry" class="r-send" type="button">Riprova</button>
+    </section>
+  </main>
+
+  <script src="remote.js"></script>
+</body>
+</html>
