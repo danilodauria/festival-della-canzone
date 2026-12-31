@@ -54,6 +54,13 @@ Con **Nuova esibizione** si torna al passo 1 per un altro cantante: la sala e la
   - **Sito online** (es. pubblicato su un server): il QR usa l'indirizzo pubblico del sito.
 - Senza connessione il palco funziona lo stesso (PWA in cache). Le votazioni via telefono richiedono il collegamento al server.
 
+### Nomi dei giurati e voti visibili o segreti
+
+- Ogni giurato può scrivere il proprio nome nel telecomando (facoltativo). Il nome resta salvato sul telefono.
+- Di norma il voto è segreto: il palco mostra solo numero di voti, media e grafico. Il telecomando lo ricorda: «Voto segreto: sul palco si vede solo la media.».
+- Al passo Giuria il pulsante **Voti singoli: nascosti** mostra o nasconde i voti singoli con i nomi dei giurati (es. «Giulia Rossi · 9»). Quando sono visibili, anche il telecomando avvisa: «Sul palco i voti singoli si vedono con il tuo nome.».
+- La scelta vale per la sala, si salva su disco e resta dopo un riavvio. Senza nome il voto compare come «Giurato».
+
 ### Telecomando con Wi-Fi instabile
 
 - Il telecomando mostra un avviso quando la connessione cade («Connessione instabile: riprovo…» o «Telefono offline…») e lo toglie quando torna.
@@ -100,7 +107,8 @@ La build Windows va fatta su Windows (o con il workflow GitHub). Il workflow `.g
 | `GET` | `/api/rooms/:code` | stato della sala (voti, media, distribuzione, classifica) |
 | `GET` | `/api/rooms/:code/events` | flusso in tempo reale (Server-Sent Events) |
 | `POST` | `/api/rooms/:code/open` | apre le votazioni per un'esibizione (`hostKey`, `contestant`) |
-| `POST` | `/api/rooms/:code/vote` | invia il voto (`voterId`, `score` da 1 a 10) |
+| `POST` | `/api/rooms/:code/vote` | invia il voto (`voterId`, `score` da 1 a 10, `name` facoltativo) |
+| `POST` | `/api/rooms/:code/show` | mostra o nasconde i voti singoli con i nomi (`hostKey`, `showVotes`) |
 | `POST` | `/api/rooms/:code/close` | chiude le votazioni e aggiunge il risultato in classifica (`hostKey`) |
 | `POST` | `/api/rooms/:code/reset` | azzera la classifica (`hostKey`) |
 | `GET` | `/api/network` | indirizzi IP locali (per il QR in Wi-Fi) |
@@ -112,7 +120,8 @@ Le stanze vivono in memoria e si salvano su disco; scadono dopo 12 ore di inatti
 ```
 public/
   index.html, styles.css, app.js     procedura guidata, scaletta, palco, giuria (QR, classifica, albo d'oro, schermo intero)
-  remote.html, remote.js             telecomando della giuria per smartphone (riprova da solo)
+  votes-ui.js                        voti singoli con i nomi: pulsante «Voti singoli» e lista dei voti
+  remote.html, remote.js             telecomando della giuria per smartphone (riprova da solo, nome facoltativo)
   sw.js, manifest.json               PWA offline
   vendor/qrcode.js                   generatore QR (qrcode-generator, licenza MIT)
   img/                               cantanti, scenografie, icone (icon.svg + PNG)
