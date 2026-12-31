@@ -123,6 +123,207 @@ function loadPalco() {
   }
 }
 
+/* --- Albo d'oro: la classifica resta salvata nel browser ---
+   Serve dopo la scadenza della sala o la chiusura del festival.
+   Si puo copiare, salvare come immagine o scaricare come CSV. --- */
+
+const ALBO_KEY = 'fdc_albo_v1';
+let savedAlbo = null;
+let shownRanking = [];
+let showingSavedAlbo = false;
+
+function loadAlbo() {
+  try {
+    const data = JSON.parse(localStorage.getItem(ALBO_KEY) || 'null');
+    if (!data || !Array.isArray(data.entries) || !data.entries.length) return null;
+    return { at: Number(data.at) || Date.now(), entries: data.entries };
+  } catch {
+    return null;
+  }
+}
+
+function saveAlbo(entries) {
+  try {
+    if (!entries || !entries.length) {
+      localStorage.removeItem(ALBO_KEY);
+      return;
+    }
+    localStorage.setItem(ALBO_KEY, JSON.stringify({ at: Date.now(), entries }));
+  } catch { /* memoria piena: la classifica resta solo nella sala */ }
+}
+
+function clearAlbo() {
+  try { localStorage.removeItem(ALBO_KEY); } catch { /* ignora */ }
+  savedAlbo = null;
+}
+
+function fmtAlboDate(at) {
+  const d = new Date(at);
+  return d.toLocaleDateString('it-IT') + ' ' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+}
+
+function rankingAsText(entries) {
+  const lines = [`Festival della Canzone - Albo d'oro (${new Date().toLocaleDateString('it-IT')})`];
+  entries.forEach((r, i) => {
+    const sub = r.song ? ` - ${r.song}` : '';
+    lines.push(`${i + 1}. ${r.name}${sub} · ${fmtAvg(r.avg)} (${r.count} ${r.count === 1 ? 'voto' : 'voti'})`);
+  });
+  return lines.join('\n');
+}
+
+function downloadBlob(name, blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function rankingCsv(entries) {
+  const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const rows = [['posizione', 'cantante', 'genere', 'brano', 'media', 'voti'].map(q).join(',')];
+  entries.forEach((r, i) => {
+    rows.push([i + 1, r.name, r.genre || '', r.song || '', fmtAvg(r.avg), r.count].map(q).join(','));
+  });
+  return '\ufeff' + rows.join('\r\n');
+}
+
+function drawRankingImage(entries) {
+  const W = 1080;
+  const pad = 64;
+  const rowH = 92;
+  const H = pad * 2 + 200 + entries.length * rowH + 70;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#1b1230');
+  bg.addColorStop(1, '#0a0812');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(232,195,122,.45)';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(22, 22, W - 44, H - 44);
+
+  const serif = 'Georgia, "Times New Roman", serif';
+  const sans = 'system-ui, -apple-system, Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#e8c37a';
+  ctx.font = `600 52px ${serif}`;
+  ctx.fillText('FESTIVAL DELLA CANZONE', W / 2, pad + 78);
+  ctx.fillStyle = '#f3e9d2';
+  ctx.font = `italic 40px ${serif}`;
+  ctx.fillText("Albo d'oro", W / 2, pad + 136);
+  ctx.fillStyle = '#b9b2c9';
+  ctx.font = `26px ${sans}`;
+  ctx.fillText(new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }), W / 2, pad + 182);
+
+  let y = pad + 250;
+  entries.forEach((r, i) => {
+    ctx.textAlign = 'left';
+    ctx.fillStyle = i === 0 ? '#e8c37a' : '#b9b2c9';
+    ctx.font = `700 44px ${sans}`;
+    ctx.fillText(String(i + 1), pad + 10, y + 52);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `600 38px ${sans}`;
+    ctx.fillText(String(r.name || 'Cantante').slice(0, 30), pad + 96, y + 38);
+    ctx.fillStyle = '#b9b2c9';
+    ctx.font = `24px ${sans}`;
+    const sub = `${r.song || 'Esibizione'} · ${r.count} ${r.count === 1 ? 'voto' : 'voti'}`;
+    ctx.fillText(sub.slice(0, 54), pad + 96, y + 72);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = i === 0 ? '#e8c37a' : '#f3e9d2';
+    ctx.font = `700 48px ${sans}`;
+    ctx.fillText(fmtAvg(r.avg), W - pad - 10, y + 54);
+    ctx.strokeStyle = 'rgba(255,255,255,.12)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pad + 10, y + rowH - 6);
+    ctx.lineTo(W - pad - 10, y + rowH - 6);
+    ctx.stroke();
+    y += rowH;
+  });
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#8d86a0';
+  ctx.font = `22px ${sans}`;
+  ctx.fillText("Festival della Canzone · gioco originale", W / 2, H - pad + 8);
+  return canvas;
+}
+
+function buildAlboTools() {
+  if ($('alboTools')) return;
+  const wrap = document.createElement('div');
+  wrap.id = 'alboTools';
+  wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px';
+  wrap.innerHTML = `
+    <button id="copyRankBtn" class="mini-btn" type="button">Copia classifica</button>
+    <button id="saveRankImgBtn" class="mini-btn" type="button">Salva come immagine</button>
+    <button id="saveRankCsvBtn" class="mini-btn" type="button">Scarica CSV</button>
+    <p id="alboNote" role="status" aria-live="polite" style="flex-basis:100%;margin:2px 0 0;font-size:.8rem;color:#b9b2c9"></p>`;
+  const anchor = $('resetRankBtn');
+  anchor.parentNode.insertBefore(wrap, anchor);
+
+  $('copyRankBtn').addEventListener('click', async () => {
+    if (!shownRanking.length) return;
+    const btn = $('copyRankBtn');
+    try {
+      await navigator.clipboard.writeText(rankingAsText(shownRanking));
+      btn.textContent = 'Copiato ✓';
+    } catch {
+      btn.textContent = 'Copia non riuscita';
+    }
+    setTimeout(() => { btn.textContent = 'Copia classifica'; }, 1800);
+  });
+
+  $('saveRankCsvBtn').addEventListener('click', () => {
+    if (!shownRanking.length) return;
+    downloadBlob('albo-doro-festival.csv', new Blob([rankingCsv(shownRanking)], { type: 'text/csv;charset=utf-8' }));
+  });
+
+  $('saveRankImgBtn').addEventListener('click', () => {
+    if (!shownRanking.length) return;
+    const btn = $('saveRankImgBtn');
+    const canvas = drawRankingImage(shownRanking);
+    if (!canvas) {
+      $('alboNote').textContent = 'Questo browser non permette di creare immagini.';
+      return;
+    }
+    canvas.toBlob((blob) => {
+      if (blob) downloadBlob('albo-doro-festival.png', blob);
+      else $('alboNote').textContent = 'Non riesco a creare immagine.';
+    }, 'image/png');
+    btn.textContent = 'Immagine pronta';
+    setTimeout(() => { btn.textContent = 'Salva come immagine'; }, 1800);
+  });
+
+  updateAlboUi();
+}
+
+function updateAlboUi() {
+  const note = $('alboNote');
+  if (!note) return;
+  const has = shownRanking.length > 0;
+  $('copyRankBtn').disabled = !has;
+  $('saveRankImgBtn').disabled = !has;
+  $('saveRankCsvBtn').disabled = !has;
+  if (!has) {
+    note.textContent = '';
+  } else if (showingSavedAlbo && savedAlbo) {
+    note.textContent = `Albo d'oro salvato in questo browser il ${fmtAlboDate(savedAlbo.at)}. In questa sala non c'è ancora una classifica.`;
+  } else if (state.room) {
+    note.textContent = `Classifica della sala ${state.room.code}, salvata in questo browser.`;
+  } else {
+    note.textContent = '';
+  }
+}
+
 const $ = (id) => document.getElementById(id);
 
 const stage = $('stage');
@@ -791,9 +992,20 @@ function renderJury() {
   closeBtn.disabled = !open;
   closeBtn.textContent = open ? 'Chiudi votazioni' : (s && s.lastTally ? 'Votazioni chiuse' : 'Chiudi votazioni');
 
-  // Classifica
+  // Classifica (con albo d'oro salvato nel browser)
   const rankingEl = $('ranking');
-  const ranking = s ? s.ranking : [];
+  const serverRanking = s ? s.ranking : [];
+  let ranking = serverRanking;
+  showingSavedAlbo = false;
+  if (ranking.length) {
+    saveAlbo(ranking);
+    savedAlbo = { at: Date.now(), entries: ranking };
+  } else if (savedAlbo && savedAlbo.entries.length) {
+    ranking = savedAlbo.entries;
+    showingSavedAlbo = true;
+  }
+  shownRanking = ranking;
+  updateAlboUi();
   if (!ranking.length) {
     rankingEl.innerHTML = '<li class="rank-empty">Nessuna esibizione votata. Chiudi le votazioni per entrare in classifica.</li>';
   } else {
@@ -831,6 +1043,7 @@ $('resetRankBtn').addEventListener('click', async () => {
     const res = await postJson(`api/rooms/${state.room.code}/reset`, { hostKey: state.room.hostKey });
     if (!res.ok) throw new Error('reset');
     state.serverState = await res.json();
+    clearAlbo();
     renderJury();
   } catch {
     $('juryMsg').textContent = 'Non riesco ad azzerare il festival. Controlla la connessione.';
@@ -859,6 +1072,7 @@ if ('serviceWorker' in navigator) {
 
 async function boot() {
   const saved = loadPalco();
+  savedAlbo = loadAlbo();
   let lostFile = false;
   let roomLost = false;
 
@@ -923,4 +1137,5 @@ renderScenes();
 renderPills();
 syncSelection();
 updateOnlineBadge();
+buildAlboTools();
 boot();
