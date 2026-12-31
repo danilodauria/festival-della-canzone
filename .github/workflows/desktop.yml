@@ -1,0 +1,63 @@
+name: Desktop (Windows .exe e Linux .deb)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-deb:
+    name: Pacchetto .deb (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Dipendenze
+        run: npm install --no-audit --no-fund
+
+      - name: Crea il pacchetto .deb
+        run: npx electron-builder --linux deb --publish never
+
+      - name: Carica l'artefatto .deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: festival-della-canzone-linux-deb
+          path: dist/*.deb
+          if-no-files-found: error
+
+  windows-exe:
+    name: Eseguibile .exe (Windows)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Dipendenze
+        run: npm install --no-audit --no-fund
+
+      - name: Crea l'eseguibile Windows
+        run: npx electron-builder --win portable nsis --publish never
+
+      - name: Carica l'artefatto .exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: festival-della-canzone-windows-exe
+          path: dist/*.exe
+          if-no-files-found: error
