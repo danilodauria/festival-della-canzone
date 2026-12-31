@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="styles-2.css">
   <link rel="stylesheet" href="styles-3.css">
+  <link rel="stylesheet" href="styles-4.css">
 </head>
 <body class="remote-body">
   <header class="topbar remote-top">
@@ -19,6 +20,7 @@
       <span class="brand-mark" aria-hidden="true">◆</span>
       <span class="brand-name">Festival della Canzone</span>
     </div>
+    <button id="rBigBtn" class="r-big-btn" type="button" aria-pressed="false">Testo grande</button>
     <span class="remote-role">Giuria</span>
   </header>
 
@@ -41,6 +43,10 @@
 
       <div id="rVote" hidden>
         <p class="r-prompt">Il tuo voto</p>
+        <ol class="r-steps">
+          <li>Scegli un voto da 1 a 10.</li>
+          <li>Tocca «Invia voto».</li>
+        </ol>
         <input id="rName" class="r-input" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Il tuo nome (facoltativo)" aria-label="Il tuo nome (facoltativo)" style="width:100%;margin-bottom:10px;text-transform:none;letter-spacing:normal;font-size:16px">
         <p id="rPrivacy" class="r-count" style="margin:0 0 12px"></p>
         <div id="rScores" class="r-scores" role="group" aria-label="Voto da 1 a 10"></div>
@@ -61,5 +67,6 @@
   </main>
 
   <script src="remote.js"></script>
+  <script src="remote-big.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /* Service worker del Festival della Canzone: gioco disponibile anche offline. */
-const CACHE = 'festival-canzone-v13';
+const CACHE = 'festival-canzone-v14';
 
 const ASSETS = [
   './',
@@ -7,15 +7,22 @@ const ASSETS = [
   './styles.css',
   './styles-2.css',
   './styles-3.css',
+  './styles-4.css',
   './app.js',
   './app-2.js',
   './app-3.js',
   './track-store.js',
   './votes-ui.js',
   './jury-extras.js',
+  './storico.js',
+  './backup.js',
+  './update-check.js',
+  './applause.js',
   './singer.js',
+  './guida.html',
   './remote.html',
   './remote.js',
+  './remote-big.js',
   './manifest.json',
   './vendor/qrcode.js',
   './img/avatar-luna.webp',

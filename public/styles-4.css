@@ -1,0 +1,176 @@
+/* ============================================================
+   STORICO, MEDIA OLIMPICA, SALVA/CARICA, NUOVA VERSIONE, APPLAUSI
+   ============================================================ */
+
+.storico-box {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.storico-title { font-size: 18px; margin-bottom: 8px; }
+
+.storico-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.storico-item {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.storico-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.storico-head strong {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.storico-score {
+  flex: none;
+  color: var(--gold);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.storico-item small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.storico-votes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.backup-tools { margin-top: 14px; }
+
+.fx-btn { flex: none; }
+
+/* Avviso di nuova versione in basso */
+.update-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 86px;
+  transform: translateX(-50%);
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: calc(100% - 24px);
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(232, 195, 122, 0.55);
+  background: rgba(18, 14, 30, 0.96);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  font-size: 13.5px;
+}
+
+.update-banner[hidden] { display: none; }
+
+.update-btn {
+  border-color: var(--gold);
+  background: rgba(232, 195, 122, 0.18);
+  font-weight: 600;
+}
+
+/* Link alla guida nella barra in alto */
+.topbar-links {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topbar-link {
+  color: var(--gold);
+  text-decoration: none;
+  font-size: 13px;
+  border: 1px solid rgba(232, 195, 122, 0.45);
+  padding: 5px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.topbar-link:hover { background: rgba(232, 195, 122, 0.12); }
+
+/* ============================================================
+   TELECOMANDO: TESTO GRANDE E ISTRUZIONI BREVI
+   ============================================================ */
+
+.r-big-btn {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--gold);
+  border: 1px solid rgba(232, 195, 122, 0.55);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.r-big-btn:hover { background: rgba(232, 195, 122, 0.14); }
+
+.r-steps {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.r-big .r-text,
+.r-big .r-status,
+.r-big .r-count,
+.r-big .r-msg,
+.r-big .r-result,
+.r-big .r-steps { font-size: 18px; }
+
+.r-big .r-steps { font-size: 17px; }
+
+.r-big .r-contestant { font-size: 30px; }
+
+.r-big .r-score {
+  font-size: 30px;
+  border-width: 2px;
+  border-color: rgba(232, 195, 122, 0.45);
+  color: #fff;
+}
+
+.r-big .r-send { font-size: 21px; padding: 18px; }
+
+.r-big .r-input { font-size: 22px; border-width: 2px; }
+
+.r-big .r-prompt,
+.r-big .r-room { font-size: 15px; color: var(--ink); }
+
+.r-big .r-msg { color: #ffe2a8; }
+
+.r-big .r-status.open { color: #9bf0bd; }
+
+.r-big .r-timer { font-size: 19px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .update-banner { animation: none; }
+}
