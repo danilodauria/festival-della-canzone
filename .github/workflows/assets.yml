@@ -1,0 +1,65 @@
+name: Asset del gioco
+
+on:
+  push:
+    paths:
+      - '.github/workflows/assets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  assets:
+    name: Cantanti, scenografie, icone e libreria QR
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Strumenti per le immagini
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin webp
+
+      - name: Libreria QR (qrcode-generator, licenza MIT)
+        run: |
+          mkdir -p public/vendor
+          curl -fsSL --retry 3 https://unpkg.com/qrcode-generator@2.0.4/dist/qrcode.js -o public/vendor/qrcode.js
+
+      - name: Cantanti e scenografie
+        run: |
+          set -euo pipefail
+          mkdir -p public/img
+          dl() { curl -fsSL --retry 3 "https://www.codebuff.com/api/v1/generate-image/$2" -o "/tmp/$1"; }
+          dl avatar-luna.jpg 82d0b9b9-0930-4058-9dda-71674e51aef7.jpg
+          dl avatar-aisha.jpg 9c44298a-250a-4743-9d7f-51941f43eff0.jpg
+          dl avatar-marco.jpg 9154ae0b-ca47-452f-97ea-02a9d9d66d45.jpg
+          dl avatar-nino.jpg 2a8ab171-a4ae-4b47-af4e-4e53c75c9c41.jpg
+          dl scene-arena.jpg eb6fa14e-083a-4d9a-8de7-8c7ed4b63184.jpg
+          dl scene-neon.jpg d89fcb92-fcd4-4593-be8d-5a1ebbcd4694.jpg
+          dl scene-opera.jpg 082bf5a9-b5cd-4ecc-8f3a-7929e9590119.jpg
+          dl scene-tramonto.jpg 3e6fb098-8223-41b8-89fe-dc660647a9d5.jpg
+          for f in avatar-luna avatar-aisha avatar-marco avatar-nino; do
+            cwebp -quiet -q 52 -resize 440 0 "/tmp/$f.jpg" -o "public/img/$f.webp"
+          done
+          for f in scene-arena scene-neon scene-opera scene-tramonto; do
+            cwebp -quiet -q 50 -resize 880 0 "/tmp/$f.jpg" -o "public/img/$f.webp"
+          done
+
+      - name: Icone PWA
+        run: |
+          rsvg-convert -w 192 -h 192 public/img/icon.svg -o public/img/icon-192.png
+          rsvg-convert -w 512 -h 512 public/img/icon.svg -o public/img/icon-512.png
+
+      - name: Salva gli asset nel repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/img public/vendor/qrcode.js
+          if git diff --cached --quiet; then
+            echo "Asset gia aggiornati"
+          else
+            git commit -m "Asset del gioco: cantanti, scenografie, icone e libreria QR"
+            git push
+          fi
