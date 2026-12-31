@@ -11,6 +11,7 @@
   "scripts": {
     "start": "node server.mjs",
     "dev": "node server.mjs",
+    "test": "node --test",
     "desktop": "electron .",
     "dist:linux": "electron-builder --linux deb",
     "dist:win": "electron-builder --win portable nsis"
