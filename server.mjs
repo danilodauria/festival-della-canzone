@@ -58,16 +58,32 @@ function cleanText(value, max = 80) {
   return String(value == null ? '' : value).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
 }
 
+/* Media olimpica: si scartano il voto più alto e il più basso (servono almeno 3 voti). */
+function olympicAvgOf(scores) {
+  if (!scores || scores.length < 3) return null;
+  const sorted = scores.slice().sort((a, b) => a - b);
+  const trimmed = sorted.slice(1, -1);
+  const sum = trimmed.reduce((a, b) => a + b, 0);
+  return Math.round((sum / trimmed.length) * 100) / 100;
+}
+
 function tallyOf(room) {
   const votes = Object.values(room.votes);
   const dist = Array(10).fill(0);
   let sum = 0;
+  const scores = [];
   for (const v of votes) {
     dist[v.score - 1]++;
     sum += v.score;
+    scores.push(v.score);
   }
   const count = votes.length;
-  return { count, avg: count ? Math.round((sum / count) * 100) / 100 : null, dist };
+  return {
+    count,
+    avg: count ? Math.round((sum / count) * 100) / 100 : null,
+    avgOlympic: olympicAvgOf(scores),
+    dist,
+  };
 }
 
 function publicState(room) {
@@ -82,6 +98,8 @@ function publicState(room) {
     dist: t.dist,
     lastTally: room.lastTally,
     ranking: room.ranking,
+    // Storico delle esibizioni chiuse, con i voti singoli solo se il palco li mostra.
+    history: (room.history || []).map((h) => ({ ...h, votes: room.showVotes ? h.votes : [] })),
     remainingMs: room.open && room.deadline ? Math.max(0, room.deadline - Date.now()) : null,
     showVotes: Boolean(room.showVotes),
     votes: room.showVotes
@@ -128,6 +146,7 @@ function closeRoom(room) {
     scene: room.contestant ? room.contestant.scene || '' : '',
     song: room.contestant ? room.contestant.song : '',
     avg: t.avg,
+    avgOlympic: t.avgOlympic,
     count: t.count,
     dist: t.dist,
     at: Date.now(),
@@ -137,6 +156,12 @@ function closeRoom(room) {
     room.ranking.push(entry);
     room.ranking.sort((a, b) => (b.avg - a.avg) || (b.count - a.count) || (a.at - b.at));
     if (room.ranking.length > 50) room.ranking.length = 50;
+    const voteList = Object.values(room.votes)
+      .map((v) => ({ name: v.name || '', score: v.score, at: v.at }))
+      .sort((a, b) => a.at - b.at);
+    room.history = room.history || [];
+    room.history.push({ ...entry, closedAt: entry.at, votes: voteList });
+    if (room.history.length > 100) room.history.splice(0, room.history.length - 100);
   }
   broadcast(room);
   return true;
@@ -211,6 +236,7 @@ function roomsSnapshot() {
       votes: room.votes,
       lastTally: room.lastTally,
       ranking: room.ranking,
+      history: room.history || [],
     });
   }
   return JSON.stringify({ savedAt: now, rooms: list });
@@ -255,6 +281,7 @@ async function loadRooms() {
         votes: Object.assign(Object.create(null), r.votes || {}),
         lastTally: r.lastTally || null,
         ranking: Array.isArray(r.ranking) ? r.ranking : [],
+        history: Array.isArray(r.history) ? r.history : [],
         clients: new Set(),
         timer: null,
       });
@@ -348,6 +375,7 @@ async function handleApi(req, res, url) {
       votes: Object.create(null),
       lastTally: null,
       ranking: [],
+      history: [],
       clients: new Set(),
       timer: null,
     };
@@ -433,6 +461,7 @@ async function handleApi(req, res, url) {
     if (!room.lastTally) return sendJson(res, 409, { error: 'Nessuna votazione da riaprire' });
     const id = room.lastTally.id;
     room.ranking = room.ranking.filter((r) => r.id !== id);
+    room.history = (room.history || []).filter((h) => h.id !== id);
     room.open = true;
     room.lastTally = null;
     room.deadline = null;
@@ -448,6 +477,7 @@ async function handleApi(req, res, url) {
     if (!room.lastTally) return sendJson(res, 409, { error: 'Nessun risultato da togliere' });
     const id = room.lastTally.id;
     room.ranking = room.ranking.filter((r) => r.id !== id);
+    room.history = (room.history || []).filter((h) => h.id !== id);
     room.lastTally = null;
     room.votes = Object.create(null);
     room.deadline = null;
@@ -507,6 +537,7 @@ async function handleApi(req, res, url) {
     clearRoomTimer(room);
     room.deadline = null;
     room.ranking = [];
+    room.history = [];
     room.lastTally = null;
     room.votes = Object.create(null);
     room.showVotes = false;
