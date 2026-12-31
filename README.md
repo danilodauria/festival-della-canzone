@@ -4,6 +4,11 @@ Il gioco del festival della canzone: scegli un cantante, scegli il palco, porta 
 
 > Nota sul nome: "Festival della Canzone" è un nome originale. Il gioco non usa nomi, loghi o marchi di festival o trasmissioni reali.
 
+## Guida completa
+
+- Nel gioco il pulsante **Guida** in alto apre la guida completa a pagina intera (`guida.html`), stampabile.
+- La stessa guida in PDF è in `public/guida.pdf` (pulsante **Scarica la guida in PDF** nella guida). La rigenera il workflow `.github/workflows/guida.yml` con lo script `strumenti/guida-pdf.py`.
+
 ## Come si gioca (procedura guidata a 5 passi)
 
 1. **Cantante** — quattro voci: Luna Vale (Pop), Marco Ferro (Rock), Aisha Moon (R&B / Soul), Nino Riva (Melodia). Si può scrivere anche il nome del concorrente (facoltativo): se manca, in classifica compare il nome del cantante.
@@ -12,7 +17,14 @@ Il gioco del festival della canzone: scegli un cantante, scegli il palco, porta 
 4. **Esibizione** — il cantante sale sul palco e canta con la voce della canzone: muove il corpo a tempo e apre e chiude la bocca in sincronia con la musica. Luci, fasci, pulviscolo ed equalizzatore seguono il suono. Play, pausa, avanzamento e ripetizione.
 5. **Giuria** — il palco mostra un QR e un codice sala. I giurati aprono il telecomando sullo smartphone, scelgono un voto da 1 a 10 e lo inviano. Sul palco arrivano in tempo reale: numero di voti, media, grafico dei voti da 1 a 10, classifica del festival. Se i telefoni non possono votare, si usa **Prova giuria**; il **Timer votazioni** chiude da solo; **Proclama il vincitore** apre il podio.
 
-Con **Nuova esibizione** si torna al passo 1 per un altro cantante: la sala e la classifica restano. **Azzera il festival** cancella la classifica, i voti singoli e riporta i voti a nascosti.
+Con **Nuova esibizione** si torna al passo 1 per un altro cantante: la sala e la classifica restano. **Azzera il festival** cancella classifica, storico, voti singoli e albo, e riporta i voti a nascosti.
+
+## Storico, media olimpica, applausi
+
+- **Storico delle esibizioni**: sotto la classifica c'è l'elenco delle esibizioni concluse con brano, palco, ora, media e numero di voti. Se i voti singoli sono visibili, lo storico mostra anche chi ha dato quale voto. Riapertura, «Togli ultimo risultato» e «Azzera il festival» aggiornano anche lo storico.
+- **Media olimpica**: il pulsante **Media olimpica: accesa/spenta** mostra in classifica la media calcolata senza il voto più alto e il più basso (servono almeno 3 voti per esibizione). La scelta resta nel browser.
+- **Applausi e tifo**: a fine esibizione si sentono gli applausi; quando la giuria chiude con una media di 8 o più (con almeno 3 voti) arriva il tifo. I suoni sono creati dal browser, senza file audio. Il pulsante **Applausi: sì/no** li spegne.
+- **Nuova versione disponibile**: quando esce una versione nuova del gioco compare in basso l'avviso con **Aggiorna ora**.
 
 ## Scaletta del festival
 
@@ -45,6 +57,7 @@ Con **Nuova esibizione** si torna al passo 1 per un altro cantante: la sala e la
   - **Salva come immagine** — immagine PNG 1080 pixel con il podio e i voti, da condividere.
   - **Scarica CSV** — tabella per Excel o Fogli Google.
 - **Proclama il vincitore** apre la schermata del vincitore: podio, coriandoli, nome, brano e media, con immagine da salvare.
+- **💾 Salva il festival** scarica un file `.json` con la classifica (albo d'oro) e la scaletta pronta. **📂 Carica il festival** rimette classifica e scaletta da quel file, anche su un altro computer. La musica caricata non entra nel file: resta sul tuo dispositivo.
 - I pulsanti si attivano solo quando c'è una classifica. **Azzera il festival** cancella anche l'albo salvato, i voti singoli e riporta i voti a nascosti.
 
 ## Giuria da casa con lo smartphone
@@ -77,6 +90,7 @@ Con **Nuova esibizione** si torna al passo 1 per un altro cantante: la sala e la
 - Se l'invio del voto non riesce, il telefono riprova da solo (fino a 3 tentativi). Se ancora non basta, il voto resta in attesa con il pulsante **Riprova invio** e parte da solo appena torna la rete o si riapre il collegamento.
 - Dopo l'invio compare **Voto inviato ✓** e «Voto registrato: N. Puoi cambiarlo finché le votazioni sono aperte.».
 - Se le votazioni si chiudono mentre un voto è in attesa, il telecomando avvisa e mostra il risultato.
+- Il pulsante **Testo grande** ingrandisce scritte e pulsanti del telecomando e alza il contrasto; la scelta resta sul telefono. Le istruzioni sono in due righe: scegli un voto, tocca Invia voto.
 - Il collegamento si riapre da solo: quando si riaccende lo schermo del telefono, quando torna la rete e con un controllo periodico.
 
 ## Avvio rapido (PWA / web)
@@ -96,7 +110,9 @@ Nel browser: `http://localhost:3008`. Per installare la PWA come app usa il puls
 node --test        # oppure: npm test
 ```
 
-I test coprono le API del server: sale, voti, voti singoli, azzeramento, riapertura, ultimo risultato, timer, classifica. Il workflow `.github/workflows/test.yml` li esegue a ogni modifica su `main` e nelle richieste di modifica.
+I test coprono le API del server: sale, voti, voti singoli, azzeramento, riapertura, ultimo risultato, timer, classifica, storico e media olimpica. Il workflow `.github/workflows/test.yml` li esegue a ogni modifica su `main` e nelle richieste di modifica.
+
+Test del palco nel browser (Playwright + Chromium): `node test-browser/palco.mjs`. Controlla il gioco vero: play, bocca e movimento del cantante, prova giuria, classifica, storico, media olimpica, riapertura, salva/carica il festival, telecomando con testo grande e guida. In locale servono `npm install --no-save playwright` e `npx playwright install chromium`; il workflow dei test lo esegue su ogni modifica.
 
 ## Programma desktop (`.exe` e `.deb`)
 
@@ -141,22 +157,32 @@ Le stanze vivono in memoria e si salvano su disco; scadono dopo 12 ore di inatti
 ```
 public/
   index.html, styles*.css, app*.js    procedura guidata, scaletta, palco, giuria (QR, classifica, albo d'oro, schermo intero)
+  guida.html, guida.pdf              guida completa del gioco (pagina web stampabile e PDF)
   singer.js                          cantante che canta: bocca in sincronia con la voce e movimento
   track-store.js                     brani caricati conservati sul dispositivo (IndexedDB)
   votes-ui.js                        voti singoli con i nomi: pulsante «Voti singoli» e lista dei voti
   jury-extras.js                     prova giuria, timer, riapri/togli ultimo risultato, proclamazione del vincitore
+  storico.js                         storico delle esibizioni e media olimpica
+  backup.js                          salva e carica il festival (file JSON)
+  update-check.js                    avviso «Nuova versione disponibile» e Aggiorna ora
+  applause.js                        applausi e tifo creati dal browser
   remote.html, remote.js             telecomando della giuria per smartphone (riprova da solo, nome facoltativo)
+  remote-big.js                      telecomando con testo grande
   sw.js, manifest.json               PWA offline
   vendor/qrcode.js                   generatore QR (qrcode-generator, licenza MIT)
   img/                               cantanti, scenografie, icone (icon.svg + PNG)
 lib/demo-audio.mjs                   genera in memoria il brano di prova «Luci sul palco»
 server.mjs                           server HTTP + API giuria + salvataggio stanze
 test/server.test.mjs                 test automatici delle API (node --test)
+test/extras.test.mjs                 test di storico, media olimpica, riapertura e azzeramento
+test-browser/palco.mjs               test automatico del palco nel browser (Playwright)
+strumenti/guida-pdf.py               genera la guida completa in PDF (public/guida.pdf)
 .data/rooms.json                     stanze salvate (creata dal server, non nel repository)
 desktop/main.cjs                     guscio Electron
 electron-builder.yml                 configurazione pacchetti .deb / .exe
 .github/workflows/desktop.yml        build automatica .exe e .deb + release
-.github/workflows/test.yml           test automatici a ogni modifica
+.github/workflows/test.yml           test automatici (server e palco nel browser) a ogni modifica
+.github/workflows/guida.yml          rigenera public/guida.pdf quando cambia lo script della guida
 .github/workflows/assets.yml         rigenera immagini, icone e libreria QR nel repository
 ```
 
