@@ -14,6 +14,15 @@ Il gioco del festival della canzone: scegli un cantante, scegli il palco, porta 
 
 Con **Nuova esibizione** si torna al passo 1 per un altro cantante: la sala e la classifica restano. **Azzera il festival** cancella la classifica.
 
+## Scaletta del festival
+
+- Al passo **Esibizione** il pulsante **+ Scaletta** aggiunge l'esibizione pronta (cantante, palco, canzone) alla scaletta.
+- Al passo **Cantante** il riquadro **Scaletta del festival** mostra la lista in ordine:
+  - **▶** mette in scena subito quella esibizione (la toglie dalla lista).
+  - **✕** la toglie dalla lista. **Svuota scaletta** cancella tutto.
+- Alla fine delle votazioni il pulsante **Nuova esibizione** diventa **Prossima in scaletta →**: carica la prossima esibizione e apre subito il palco.
+- La scaletta si salva nel browser. I file MP3 caricati restano in memoria solo per la sessione: dopo una ricarica compaiono con la nota «file da ricaricare» e il palco chiede di scegliere di nuovo il file. Il brano di prova riparte da solo.
+
 ## Ripresa della partita
 
 - Il palco ricorda nel browser cantante, scenografia, brano di prova, passo della procedura e sala della giuria. Dopo una ricarica della pagina torni dove eri, con il QR e i voti in tempo reale.
@@ -87,7 +96,7 @@ Le stanze vivono in memoria e si salvano su disco; scadono dopo 12 ore di inatti
 
 ```
 public/
-  index.html, styles.css, app.js     procedura guidata, palco, giuria (QR, classifica, albo d'oro)
+  index.html, styles.css, app.js     procedura guidata, scaletta, palco, giuria (QR, classifica, albo d'oro)
   remote.html, remote.js             telecomando della giuria per smartphone
   sw.js, manifest.json               PWA offline
   vendor/qrcode.js                   generatore QR (qrcode-generator, licenza MIT)
