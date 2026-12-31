@@ -6,11 +6,11 @@ Il gioco del festival della canzone: scegli un cantante, scegli il palco, porta 
 
 ## Come si gioca (procedura guidata a 5 passi)
 
-1. **Cantante** — quattro voci: Luna Vale (Pop), Marco Ferro (Rock), Aisha Moon (R&B / Soul), Nino Riva (Melodia).
+1. **Cantante** — quattro voci: Luna Vale (Pop), Marco Ferro (Rock), Aisha Moon (R&B / Soul), Nino Riva (Melodia). Si può scrivere anche il nome del concorrente (facoltativo): se manca, in classifica compare il nome del cantante.
 2. **Palco** — quattro scenografie: Arena, Neon Club, Teatro dell'Opera, Festival al Tramonto. Si può cambiare scena anche durante l'esibizione.
 3. **Canzone** — carica il tuo MP3 (o WAV, M4A, OGG; il file resta sul tuo dispositivo) oppure usa il brano strumentale di prova «Luci sul palco» (24 secondi, originale).
-4. **Esibizione** — il cantante sale sul palco: luci, fasci, pulviscolo ed equalizzatore seguono la musica. Play, pausa, avanzamento e ripetizione.
-5. **Giuria** — il palco mostra un QR e un codice sala. I giurati aprono il telecomando sullo smartphone, scelgono un voto da 1 a 10 e lo inviano. Sul palco arrivano in tempo reale: numero di voti, media, grafico dei voti da 1 a 10, classifica del festival.
+4. **Esibizione** — il cantante sale sul palco e canta con la voce della canzone: muove il corpo a tempo e apre e chiude la bocca in sincronia con la musica. Luci, fasci, pulviscolo ed equalizzatore seguono il suono. Play, pausa, avanzamento e ripetizione.
+5. **Giuria** — il palco mostra un QR e un codice sala. I giurati aprono il telecomando sullo smartphone, scelgono un voto da 1 a 10 e lo inviano. Sul palco arrivano in tempo reale: numero di voti, media, grafico dei voti da 1 a 10, classifica del festival. Se i telefoni non possono votare, si usa **Prova giuria**; il **Timer votazioni** chiude da solo; **Proclama il vincitore** apre il podio.
 
 Con **Nuova esibizione** si torna al passo 1 per un altro cantante: la sala e la classifica restano. **Azzera il festival** cancella la classifica, i voti singoli e riporta i voti a nascosti.
 
@@ -21,7 +21,7 @@ Con **Nuova esibizione** si torna al passo 1 per un altro cantante: la sala e la
   - **▶** mette in scena subito quella esibizione (la toglie dalla lista).
   - **✕** la toglie dalla lista. **Svuota scaletta** cancella tutto.
 - Alla fine delle votazioni il pulsante **Nuova esibizione** diventa **Prossima in scaletta →**: carica la prossima esibizione e apre subito il palco.
-- La scaletta si salva nel browser. I file MP3 caricati restano in memoria solo per la sessione: dopo una ricarica compaiono con la nota «file da ricaricare» e il palco chiede di scegliere di nuovo il file. Il brano di prova riparte da solo.
+- La scaletta si salva nel browser. I file MP3 caricati si salvano nella memoria del dispositivo (IndexedDB): dopo una ricarica restano e ripartono da soli. Se il browser non permette di salvarli, la voce compare con la nota «file da ricaricare» e il palco chiede di scegliere di nuovo il file. Il brano di prova riparte da solo.
 
 ## Schermo intero (TV o proiettore)
 
@@ -33,7 +33,7 @@ Con **Nuova esibizione** si torna al passo 1 per un altro cantante: la sala e la
 ## Ripresa della partita
 
 - Il palco ricorda nel browser cantante, scenografia, brano di prova, passo della procedura e sala della giuria. Dopo una ricarica della pagina torni dove eri, con il QR e i voti in tempo reale.
-- Il file MP3 caricato non si può rileggere dopo la ricarica (per sicurezza il browser non lo conserva): il palco torna al passo Canzone e chiede di sceglierlo di nuovo.
+- Il file MP3 caricato si conserva nella memoria del dispositivo (IndexedDB) e resta dopo una ricarica; non viene mai inviato in rete. Se il browser non permette di salvare il file, il palco torna al passo Canzone e chiede di sceglierlo di nuovo.
 - Le sale della giuria si salvano su disco (`rooms.json`): nella cartella `.data/` del progetto per il sito web, nella cartella dati del programma per la versione desktop. Dopo un riavvio del server o del programma la sala, i voti e la classifica restano.
 - Per cambiare cartella dei dati: variabile d'ambiente `FESTIVAL_DATA_DIR`.
 
@@ -44,6 +44,7 @@ Con **Nuova esibizione** si torna al passo 1 per un altro cantante: la sala e la
   - **Copia classifica** — testo semplice da incollare in una chat o in un messaggio.
   - **Salva come immagine** — immagine PNG 1080 pixel con il podio e i voti, da condividere.
   - **Scarica CSV** — tabella per Excel o Fogli Google.
+- **Proclama il vincitore** apre la schermata del vincitore: podio, coriandoli, nome, brano e media, con immagine da salvare.
 - I pulsanti si attivano solo quando c'è una classifica. **Azzera il festival** cancella anche l'albo salvato, i voti singoli e riporta i voti a nascosti.
 
 ## Giuria da casa con lo smartphone
@@ -61,6 +62,14 @@ Con **Nuova esibizione** si torna al passo 1 per un altro cantante: la sala e la
 - Al passo Giuria il pulsante **Voti singoli: nascosti** mostra o nasconde i voti singoli con i nomi dei giurati (es. «Giulia Rossi · 9»). Quando sono visibili, anche il telecomando avvisa: «Sul palco i voti singoli si vedono con il tuo nome.».
 - La scelta vale per la sala, si salva su disco e resta dopo un riavvio. Senza nome il voto compare come «Giurato».
 - **Azzera il festival** cancella la lista dei voti singoli e riporta la scelta a **Voti singoli: nascosti**.
+
+### Prova giuria, timer, riapri e vincitore
+
+- **▶ Prova giuria** (al passo Giuria, con votazioni aperte): 5 giurati di prova votano in pochi secondi. Serve per giocare da soli o quando i telefoni non raggiungono il palco. I voti di prova restano nella sala finché non li azzeri; **■ Ferma la prova** interrompe.
+- **Timer votazioni**: scegli 30 secondi, 1, 2 o 3 minuti. Il palco e il telecomando mostrano il tempo rimasto e alla fine le votazioni si chiudono da sole e il risultato entra in classifica. «Nessun timer» toglie il limite.
+- **↺ Riapri ultima votazione**: dopo la chiusura rimette le votazioni aperte per l'ultima esibizione, toglie il suo risultato dalla classifica e permette di cambiare voto.
+- **Togli ultimo risultato**: cancella l'ultima esibizione dalla classifica e i voti di quell'esibizione.
+- **👑 Proclama il vincitore**: apre la schermata del vincitore con podio, coriandoli e immagine da salvare.
 
 ### Telecomando con Wi-Fi instabile
 
@@ -80,6 +89,14 @@ npm start          # apre il server su http://localhost:3008
 ```
 
 Nel browser: `http://localhost:3008`. Per installare la PWA come app usa il pulsante di installazione del browser (o "Aggiungi a schermata Home" sullo smartphone). Il service worker (`public/sw.js`) salva in cache cantanti, palchi, brano di prova e telecomando: dopo la prima visita il gioco funziona anche offline.
+
+## Test automatici
+
+```bash
+node --test        # oppure: npm test
+```
+
+I test coprono le API del server: sale, voti, voti singoli, azzeramento, riapertura, ultimo risultato, timer, classifica. Il workflow `.github/workflows/test.yml` li esegue a ogni modifica su `main` e nelle richieste di modifica.
 
 ## Programma desktop (`.exe` e `.deb`)
 
@@ -112,6 +129,9 @@ La build Windows va fatta su Windows (o con il workflow GitHub). Il workflow `.g
 | `POST` | `/api/rooms/:code/show` | mostra o nasconde i voti singoli con i nomi (`hostKey`, `showVotes`) |
 | `POST` | `/api/rooms/:code/close` | chiude le votazioni e aggiunge il risultato in classifica (`hostKey`) |
 | `POST` | `/api/rooms/:code/reset` | azzera la classifica e i voti singoli e nasconde i voti (`hostKey`) |
+| `POST` | `/api/rooms/:code/reopen` | riapre l'ultima votazione chiusa e toglie il suo risultato dalla classifica (`hostKey`) |
+| `POST` | `/api/rooms/:code/discard` | toglie l'ultimo risultato dalla classifica (`hostKey`) |
+| `POST` | `/api/rooms/:code/timer` | imposta il timer in secondi, `null` lo toglie; alla scadenza chiude le votazioni (`hostKey`) |
 | `GET` | `/api/network` | indirizzi IP locali (per il QR in Wi-Fi) |
 
 Le stanze vivono in memoria e si salvano su disco; scadono dopo 12 ore di inattività. Il server non usa dipendenze esterne.
@@ -121,17 +141,22 @@ Le stanze vivono in memoria e si salvano su disco; scadono dopo 12 ore di inatti
 ```
 public/
   index.html, styles.css, app.js     procedura guidata, scaletta, palco, giuria (QR, classifica, albo d'oro, schermo intero)
+  singer.js                          cantante che canta: bocca in sincronia con la voce e movimento
+  track-store.js                     brani caricati conservati sul dispositivo (IndexedDB)
   votes-ui.js                        voti singoli con i nomi: pulsante «Voti singoli» e lista dei voti
+  jury-extras.js                     prova giuria, timer, riapri/togli ultimo risultato, proclamazione del vincitore
   remote.html, remote.js             telecomando della giuria per smartphone (riprova da solo, nome facoltativo)
   sw.js, manifest.json               PWA offline
   vendor/qrcode.js                   generatore QR (qrcode-generator, licenza MIT)
   img/                               cantanti, scenografie, icone (icon.svg + PNG)
 lib/demo-audio.mjs                   genera in memoria il brano di prova «Luci sul palco»
 server.mjs                           server HTTP + API giuria + salvataggio stanze
+test/server.test.mjs                 test automatici delle API (node --test)
 .data/rooms.json                     stanze salvate (creata dal server, non nel repository)
 desktop/main.cjs                     guscio Electron
 electron-builder.yml                 configurazione pacchetti .deb / .exe
 .github/workflows/desktop.yml        build automatica .exe e .deb + release
+.github/workflows/test.yml           test automatici a ogni modifica
 .github/workflows/assets.yml         rigenera immagini, icone e libreria QR nel repository
 ```
 
