@@ -44,7 +44,13 @@ npm run dist:linux       # crea dist/Festival-della-Canzone-1.0.0-linux-amd64.de
 npm run dist:win         # crea l'eseguibile Windows (portable + installer NSIS)
 ```
 
-La build Windows va fatta su Windows (o con il workflow GitHub). Il workflow `.github/workflows/desktop.yml` crea automaticamente `.deb` (Ubuntu) e `.exe` (Windows) a ogni tag `v*` o avviandolo a mano da **Actions → Desktop → Run workflow**; i file si scaricano dagli artefatti del workflow.
+I programmi pronti si scaricano dalla pagina [Releases](https://github.com/danilodauria/festival-della-canzone/releases):
+
+- `Festival-della-Canzone-1.0.0-setup-x64.exe` — Windows, installazione.
+- `Festival-della-Canzone-1.0.0-win-x64.exe` — Windows, versione portabile.
+- `Festival-della-Canzone-1.0.0-linux-amd64.deb` — Linux Debian/Ubuntu (`sudo dpkg -i Festival-della-Canzone-1.0.0-linux-amd64.deb`).
+
+La build Windows va fatta su Windows (o con il workflow GitHub). Il workflow `.github/workflows/desktop.yml` crea automaticamente `.deb` (Ubuntu) e `.exe` (Windows) a ogni tag `v*` o avviandolo a mano da **Actions → Desktop → Run workflow**, e li pubblica nella pagina Releases.
 
 ## API del server (giuria)
 
@@ -69,12 +75,13 @@ public/
   remote.html, remote.js             telecomando della giuria per smartphone
   sw.js, manifest.json               PWA offline
   vendor/qrcode.js                   generatore QR (qrcode-generator, licenza MIT)
-  img/                               cantanti, scenografie, icone
+  img/                               cantanti, scenografie, icone (icon.svg + PNG)
 lib/demo-audio.mjs                   genera in memoria il brano di prova «Luci sul palco»
 server.mjs                           server HTTP + API giuria
 desktop/main.cjs                     guscio Electron
 electron-builder.yml                 configurazione pacchetti .deb / .exe
-.github/workflows/desktop.yml        build automatica .exe e .deb
+.github/workflows/desktop.yml        build automatica .exe e .deb + release
+.github/workflows/assets.yml         rigenera immagini, icone e libreria QR nel repository
 ```
 
 ## Crediti e licenze
