@@ -1,0 +1,47 @@
+appId: it.festivaldellacanzone.app
+productName: Festival della Canzone
+copyright: Festival della Canzone
+
+directories:
+  output: dist
+  buildResources: build
+
+files:
+  - public/**
+  - lib/**
+  - server.mjs
+  - desktop/**
+  - package.json
+
+asar: true
+
+artifactName: Festival-della-Canzone-${version}-${os}-${arch}.${ext}
+
+linux:
+  target:
+    - target: deb
+      arch:
+        - x64
+  category: AudioVideo
+  icon: public/img/icon-512.png
+  synopsis: Il gioco del festival della canzone
+  description: Scegli cantante, palco e canzone. La giuria da casa vota con lo smartphone tramite QR.
+  maintainer: Festival della Canzone
+  executableName: festival-della-canzone
+
+win:
+  target:
+    - target: portable
+      arch:
+        - x64
+    - target: nsis
+      arch:
+        - x64
+  icon: public/img/icon-512.png
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  artifactName: Festival-della-Canzone-${version}-setup-${arch}.${ext}
+  shortcutName: Festival della Canzone
