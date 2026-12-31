@@ -17,6 +17,7 @@ let vote = { sessionId: null, selected: null, sent: null, pending: null };
 let connDown = false;
 let lastEventAt = 0;
 let retryTimer = null;
+let timerDeadline = 0;
 let note = '';
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -81,6 +82,33 @@ netEl.setAttribute('aria-live', 'polite');
 netEl.style.cssText = 'color:#f6b352';
 netEl.hidden = true;
 $('rStatus').after(netEl);
+
+/* --- timer delle votazioni (conto alla rovescia) --- */
+
+const timerEl = document.createElement('p');
+timerEl.id = 'rTimer';
+timerEl.className = 'r-timer';
+timerEl.hidden = true;
+netEl.after(timerEl);
+
+function fmtTimer(ms) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const m = Math.floor(total / 60);
+  return `${m}:${String(total % 60).padStart(2, '0')}`;
+}
+
+function paintTimer() {
+  if (!timerDeadline) {
+    timerEl.hidden = true;
+    timerEl.textContent = '';
+    return;
+  }
+  const left = timerDeadline - Date.now();
+  timerEl.hidden = false;
+  timerEl.textContent = left > 0
+    ? `Tempo rimasto: ${fmtTimer(left)}`
+    : 'Tempo scaduto: chiudo le votazioni…';
+}
 
 function paintNet() {
   const offline = navigator.onLine === false;
@@ -190,6 +218,10 @@ function applyState(s) {
   $('rPrivacy').textContent = s.showVotes
     ? 'Sul palco i voti singoli si vedono con il tuo nome.'
     : 'Voto segreto: sul palco si vede solo la media.';
+
+  if (s.open && s.remainingMs != null) timerDeadline = Date.now() + s.remainingMs;
+  else timerDeadline = 0;
+  paintTimer();
 
   // Nuova esibizione: azzera il voto locale
   if (vote.sessionId !== s.sessionId) {
@@ -438,6 +470,9 @@ document.addEventListener('visibilitychange', () => {
   if (!es || es.readyState === 2) connectSse();
   scheduleRetry(400);
 });
+
+// Conto alla rovescia del timer: si aggiorna ogni quarto di secondo.
+setInterval(paintTimer, 250);
 
 // Controllo periodico: riapre il collegamento se si è chiuso e
 // riprova il voto in attesa. Non fa nulla quando il gioco è chiuso.
