@@ -42,12 +42,16 @@ try {
   await page.evaluate(() => { try { localStorage.clear(); } catch {} });
   await page.goto(base + '/?d=4', { waitUntil: 'load' });
   await waitFor(page, () => ['1', '3'].includes(document.querySelector('.panel.active')?.dataset.panel));
-  // Sceglie il brano di prova e arriva al palco.
+  // Arriva al passo Canzone, sceglie il brano di prova e va al palco.
+  while (await page.evaluate(() => document.querySelector('.panel.active')?.dataset.panel !== '3')) {
+    await page.click('#nextBtn');
+    await page.waitForTimeout(300);
+  }
   await page.click('#demoBtn');
   await waitFor(page, () => !document.getElementById('nextBtn').disabled);
   while (await page.evaluate(() => document.querySelector('.panel.active')?.dataset.panel !== '4')) {
     await page.click('#nextBtn');
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(300);
   }
 
   // --- Play: bocca disegnata, corpo che si muove, dondolo ---
