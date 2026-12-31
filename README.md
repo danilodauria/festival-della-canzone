@@ -12,7 +12,7 @@ Il gioco del festival della canzone: scegli un cantante, scegli il palco, porta 
 4. **Esibizione** — il cantante sale sul palco: luci, fasci, pulviscolo ed equalizzatore seguono la musica. Play, pausa, avanzamento e ripetizione.
 5. **Giuria** — il palco mostra un QR e un codice sala. I giurati aprono il telecomando sullo smartphone, scelgono un voto da 1 a 10 e lo inviano. Sul palco arrivano in tempo reale: numero di voti, media, grafico dei voti da 1 a 10, classifica del festival.
 
-Con **Nuova esibizione** si torna al passo 1 per un altro cantante: la sala e la classifica restano. **Azzera il festival** cancella la classifica.
+Con **Nuova esibizione** si torna al passo 1 per un altro cantante: la sala e la classifica restano. **Azzera il festival** cancella la classifica, i voti singoli e riporta i voti a nascosti.
 
 ## Scaletta del festival
 
@@ -44,7 +44,7 @@ Con **Nuova esibizione** si torna al passo 1 per un altro cantante: la sala e la
   - **Copia classifica** — testo semplice da incollare in una chat o in un messaggio.
   - **Salva come immagine** — immagine PNG 1080 pixel con il podio e i voti, da condividere.
   - **Scarica CSV** — tabella per Excel o Fogli Google.
-- I pulsanti si attivano solo quando c'è una classifica. **Azzera il festival** cancella anche l'albo salvato.
+- I pulsanti si attivano solo quando c'è una classifica. **Azzera il festival** cancella anche l'albo salvato, i voti singoli e riporta i voti a nascosti.
 
 ## Giuria da casa con lo smartphone
 
@@ -60,6 +60,7 @@ Con **Nuova esibizione** si torna al passo 1 per un altro cantante: la sala e la
 - Di norma il voto è segreto: il palco mostra solo numero di voti, media e grafico. Il telecomando lo ricorda: «Voto segreto: sul palco si vede solo la media.».
 - Al passo Giuria il pulsante **Voti singoli: nascosti** mostra o nasconde i voti singoli con i nomi dei giurati (es. «Giulia Rossi · 9»). Quando sono visibili, anche il telecomando avvisa: «Sul palco i voti singoli si vedono con il tuo nome.».
 - La scelta vale per la sala, si salva su disco e resta dopo un riavvio. Senza nome il voto compare come «Giurato».
+- **Azzera il festival** cancella la lista dei voti singoli e riporta la scelta a **Voti singoli: nascosti**.
 
 ### Telecomando con Wi-Fi instabile
 
@@ -110,7 +111,7 @@ La build Windows va fatta su Windows (o con il workflow GitHub). Il workflow `.g
 | `POST` | `/api/rooms/:code/vote` | invia il voto (`voterId`, `score` da 1 a 10, `name` facoltativo) |
 | `POST` | `/api/rooms/:code/show` | mostra o nasconde i voti singoli con i nomi (`hostKey`, `showVotes`) |
 | `POST` | `/api/rooms/:code/close` | chiude le votazioni e aggiunge il risultato in classifica (`hostKey`) |
-| `POST` | `/api/rooms/:code/reset` | azzera la classifica (`hostKey`) |
+| `POST` | `/api/rooms/:code/reset` | azzera la classifica e i voti singoli e nasconde i voti (`hostKey`) |
 | `GET` | `/api/network` | indirizzi IP locali (per il QR in Wi-Fi) |
 
 Le stanze vivono in memoria e si salvano su disco; scadono dopo 12 ore di inattività. Il server non usa dipendenze esterne.
