@@ -1,0 +1,23 @@
+{
+  "name": "festival-della-canzone",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Il gioco del Festival della Canzone: cantanti avatar, palchi, la tua canzone e la giuria da casa con telecomando QR.",
+  "main": "desktop/main.cjs",
+  "author": "Festival della Canzone",
+  "homepage": "https://github.com/danilodauria/festival-della-canzone",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs",
+    "desktop": "electron .",
+    "dist:linux": "electron-builder --linux deb",
+    "dist:win": "electron-builder --win portable nsis"
+  },
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "qrcode-generator": "^2.0.4"
+  }
+}
