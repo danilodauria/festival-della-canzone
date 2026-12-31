@@ -1,0 +1,267 @@
+/* ============================================================
+   CANTANTE CHE CANTA E SI MUOVE
+   ============================================================ */
+
+.mouth-overlay {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 2;
+}
+
+/* Il corpo si muove con il suono (vedi singer.js): niente vecchio bob. */
+.stage.playing .singer.live-move { animation: none; }
+
+.stage.playing .singer.live-move .singer-frame {
+  animation: groove 1.25s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
+@keyframes groove {
+  0%, 100% { transform: rotate(-1.1deg); }
+  50% { transform: rotate(1.1deg); }
+}
+
+/* ============================================================
+   NOME DEL CONCORRENTE (passo 1)
+   ============================================================ */
+
+.name-box { max-width: 560px; margin: 0 0 18px; }
+
+.name-box label {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.name-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.name-input:focus { outline: 2px solid rgba(232, 195, 122, 0.6); outline-offset: 1px; }
+
+.name-box small { display: block; margin-top: 6px; color: var(--muted); font-size: 12px; }
+
+/* ============================================================
+   GIURIA: PROVA, TIMER, RIAPRI, VINCITORE
+   ============================================================ */
+
+.live-tools { margin-top: 12px; display: grid; gap: 10px; }
+
+.timer-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.mini-select {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13px;
+}
+
+.mini-select:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.timer-left {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.timer-left[hidden] { display: none; }
+
+.tool-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.tool-row .mini-btn { cursor: pointer; }
+.tool-row .mini-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.tool-note {
+  margin: 0;
+  min-height: 16px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.winner-cta { margin-top: 14px; width: 100%; }
+
+.winner-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(6, 4, 12, 0.86);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow: auto;
+}
+
+.winner-overlay[hidden] { display: none; }
+
+.winner-stage {
+  position: relative;
+  width: min(680px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  text-align: center;
+  padding: 28px 22px 24px;
+  border-radius: 26px;
+  border: 1px solid rgba(232, 195, 122, 0.5);
+  background: radial-gradient(120% 80% at 50% 0%, #2a1c45, #0d0a18 70%);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7);
+}
+
+.winner-eyebrow {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.winner-title {
+  margin: 6px 0 14px;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(26px, 5vw, 40px);
+}
+
+.winner-hero { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+
+.winner-photo {
+  width: min(200px, 44vw);
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: 50% 22%;
+  border-radius: 50% 50% 14px 14px / 34% 34% 3% 3%;
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 50px rgba(232, 195, 122, 0.45);
+}
+
+.winner-photo-empty {
+  display: grid;
+  place-items: center;
+  font-size: 60px;
+  color: var(--gold);
+  background: #1b1230;
+}
+
+.winner-name {
+  margin: 12px 0 0;
+  font-family: var(--serif);
+  font-size: clamp(24px, 4.5vw, 34px);
+}
+
+.winner-song { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+
+.winner-score { margin: 10px 0 0; }
+
+.winner-score b {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 40px;
+  color: var(--gold);
+}
+
+.winner-score span {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.winner-podium {
+  list-style: none;
+  margin: 16px auto 0;
+  padding: 0;
+  max-width: 420px;
+  display: grid;
+  gap: 6px;
+  text-align: left;
+}
+
+.winner-podium li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 14px;
+}
+
+.winner-podium li:first-child { border-color: rgba(232, 195, 122, 0.55); }
+
+.winner-podium .wp-pos { color: var(--gold); font-weight: 700; width: 24px; flex: none; }
+.winner-podium .wp-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.winner-podium .wp-score { color: var(--gold); font-weight: 600; }
+
+.winner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+.winner-confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: 26px;
+}
+
+.winner-confetti i {
+  position: absolute;
+  top: -12%;
+  display: block;
+  border-radius: 2px;
+  opacity: 0.85;
+  animation-name: confetti-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes confetti-fall {
+  0% { transform: translateY(-10vh) rotate(0deg); }
+  100% { transform: translateY(115vh) rotate(540deg); }
+}
+
+/* Timer sul telecomando */
+.r-timer {
+  margin: 6px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gold);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.r-timer[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stage.playing .singer.live-move .singer-frame,
+  .winner-confetti i { animation: none !important; }
+  .winner-confetti { display: none; }
+}
