@@ -140,7 +140,7 @@ Le stanze vivono in memoria e si salvano su disco; scadono dopo 12 ore di inatti
 
 ```
 public/
-  index.html, styles.css, app.js     procedura guidata, scaletta, palco, giuria (QR, classifica, albo d'oro, schermo intero)
+  index.html, styles*.css, app*.js    procedura guidata, scaletta, palco, giuria (QR, classifica, albo d'oro, schermo intero)
   singer.js                          cantante che canta: bocca in sincronia con la voce e movimento
   track-store.js                     brani caricati conservati sul dispositivo (IndexedDB)
   votes-ui.js                        voti singoli con i nomi: pulsante «Voti singoli» e lista dei voti
