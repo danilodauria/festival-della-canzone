@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0812">
+  <title>Guida completa · Festival della Canzone</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0812'/%3E%3Cpath d='M16 5l9 11-9 11-9-11z' fill='%23e8c37a'/%3E%3C/svg%3E">
+  <style>
+    :root { --bg:#0a0812; --soft:#12101c; --ink:#f5f0e6; --muted:#b9b2c9; --gold:#e8c37a; --line:rgba(255,255,255,.12); }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family: system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; line-height:1.6; }
+    .page { max-width: 820px; margin: 0 auto; padding: 28px 20px 70px; }
+    header.top { display:flex; align-items:center; gap:12px; flex-wrap:wrap; border-bottom:1px solid var(--line); padding-bottom:14px; margin-bottom:22px; }
+    header.top a.home { color:var(--gold); text-decoration:none; font-size:14px; border:1px solid rgba(232,195,122,.45); padding:6px 12px; border-radius:999px; }
+    header.top a.home:hover { background: rgba(232,195,122,.12); }
+    .eyebrow { color:var(--gold); letter-spacing:.2em; text-transform:uppercase; font-size:11px; margin:0; }
+    h1 { font-family: Georgia,"Times New Roman",serif; font-weight:500; font-size: clamp(28px,5vw,40px); margin:4px 0 6px; }
+    h2 { font-family: Georgia,"Times New Roman",serif; font-weight:500; font-size:22px; margin:30px 0 8px; color:var(--gold); }
+    h3 { font-size:16px; margin:18px 0 4px; }
+    p { margin:8px 0; }
+    ul, ol { margin:8px 0; padding-left:22px; }
+    li { margin:4px 0; }
+    .lead { color:var(--muted); font-size:16px; }
+    .card { background:var(--soft); border:1px solid var(--line); border-radius:16px; padding:14px 18px; margin:14px 0; }
+    .card p:first-child { margin-top:0; } .card p:last-child { margin-bottom:0; }
+    code, kbd { background:rgba(255,255,255,.08); padding:1px 6px; border-radius:6px; font-size:.95em; }
+    table { width:100%; border-collapse:collapse; margin:12px 0; font-size:14.5px; }
+    th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--gold); font-weight:600; }
+    .toc { columns: 2; column-gap: 26px; }
+    .toc a { color:var(--ink); }
+    a { color: var(--gold); }
+    .btn { display:inline-block; background:linear-gradient(135deg,#f6dca6,#e8c37a 45%,#c79a4a); color:#1b1326; font-weight:600; text-decoration:none; padding:10px 18px; border-radius:999px; }
+    footer { margin-top:40px; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
+    @media print {
+      :root { --bg:#fff; --soft:#fff; --ink:#111; --muted:#444; --gold:#7a5a12; --line:#bbb; }
+      body { background:#fff; color:#111; }
+      header.top a.home, .no-print { display:none !important; }
+      .card { break-inside: avoid; }
+      h2 { break-after: avoid; }
+      a { color:#111; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="home" href="./">← Torna al palco</a>
+    <div>
+      <p class="eyebrow">Guida completa</p>
+      <h1>Festival della Canzone</h1>
+    </div>
+    <a class="btn no-print" href="guida.pdf" download>Scarica la guida in PDF</a>
+  </header>
+
+  <p class="lead">Il gioco del festival della canzone: scegli un cantante, scegli il palco, porta la tua canzone. La giuria da casa vota con lo smartphone tramite un codice QR. Funziona come sito web (anche offline), come programma desktop per Windows (<code>.exe</code>) e Linux (<code>.deb</code>).</p>
+
+  <div class="card">
+    <p><b>In breve.</b> Cinque passi: <b>Cantante</b> → <b>Palco</b> → <b>Canzone</b> → <b>Esibizione</b> → <b>Giuria</b>. Alla fine si proclama il vincitore. Non servono account, non si invia niente in rete: la tua canzone resta sul tuo dispositivo.</p>
+    <p class="no-print"><b>Indice:</b></p>
+    <ol class="toc no-print">
+      <li><a href="#avvio">Avvio del gioco</a></li>
+      <li><a href="#passi">I cinque passi</a></li>
+      <li><a href="#cantante">Il cantante canta e si muove</a></li>
+      <li><a href="#scaletta">Scaletta del festival</a></li>
+      <li><a href="#giuria">Giuria con lo smartphone (QR)</a></li>
+      <li><a href="#telecomando">Il telecomando dei giurati</a></li>
+      <li><a href="#strumenti">Prova giuria, timer, riapri, togli</a></li>
+      <li><a href="#classifica">Classifica, media olimpica, storico</a></li>
+      <li><a href="#vincitore">Proclamazione del vincitore</a></li>
+      <li><a href="#albo">Albo d'oro, salva/carica, esporta</a></li>
+      <li><a href="#schermo">Schermo intero per TV o proiettore</a></li>
+      <li><a href="#offline">Gioco offline e telefoni in Wi-Fi</a></li>
+      <li><a href="#desktop">Programma per Windows e Linux</a></li>
+      <li><a href="#problemi">Problemi comuni</a></li>
+      <li><a href="#privacy">Privacy e diritti</a></li>
+    </ol>
+  </div>
+
+  <h2 id="avvio">1. Avvio del gioco</h2>
+  <ul>
+    <li><b>Sito web / PWA:</b> apri l'indirizzo del gioco nel browser. Per installarlo come app usa il pulsante di installazione del browser (su smartphone: «Aggiungi a schermata Home»).</li>
+    <li><b>Programma desktop:</b> installa <code>Festival-della-Canzone-1.0.0-setup-x64.exe</code> (Windows) oppure <code>Festival-della-Canzone-1.0.0-linux-amd64.deb</code> (Linux). I file si scaricano dalla pagina Releases di GitHub.</li>
+    <li><b>Dal codice:</b> con Node.js 22 o più recente, apri la cartella del progetto ed esegui <code>npm start</code>, poi apri <code>http://localhost:3008</code>.</li>
+    <li>Il gioco ricorda nel browser cantante, palco, brano, passo e sala: dopo una ricarica torni dove eri.</li>
+  </ul>
+
+  <h2 id="passi">2. I cinque passi</h2>
+  <ol>
+    <li><b>Cantante</b> — scegli una delle quattro voci: Luna Vale (Pop), Marco Ferro (Rock), Aisha Moon (R&amp;B / Soul), Nino Riva (Melodia). Puoi scrivere anche il <b>nome del concorrente</b> (facoltativo): se manca, in classifica compare il nome del cantante.</li>
+    <li><b>Palco</b> — scegli la scenografia: Arena, Neon Club, Teatro dell'Opera, Festival al Tramonto. Si può cambiare anche durante l'esibizione.</li>
+    <li><b>Canzone</b> — carica un tuo file audio (MP3, WAV, M4A, OGG) oppure usa il brano di prova «Luci sul palco» (24 secondi, originale). Il file non viene mai inviato in rete.</li>
+    <li><b>Esibizione</b> — il cantante sale sul palco e canta. Play, pausa, avanzamento, tempo, ripetizione, volume del dispositivo.</li>
+    <li><b>Giuria</b> — il palco mostra il QR e il codice sala; i giurati votano da 1 a 10; i voti arrivano in tempo reale.</li>
+  </ol>
+  <p>In basso ci sono <b>← Indietro</b> e <b>Avanti →</b> (o <b>Nuova esibizione →</b> al passo Giuria). Tutto si salva da solo.</p>
+
+  <h2 id="cantante">3. Il cantante canta e si muove</h2>
+  <ul>
+    <li>La bocca del cantante si apre e si chiude <b>in sincronia con la voce della canzone</b>: il gioco legge le frequenze medie del brano (circa 250–3400 Hz).</li>
+    <li>Il corpo si muove a tempo: rimbalzo sul basso, oscillazione e piccolo dondolo del riquadro. Luci, fasci, pulviscolo ed equalizzatore seguono il suono.</li>
+    <li>Se il sistema chiede «riduci movimento», il corpo resta fermo e la bocca continua.</li>
+  </ul>
+
+  <h2 id="scaletta">4. Scaletta del festival</h2>
+  <ul>
+    <li>Al passo <b>Esibizione</b> il pulsante <b>+ Scaletta</b> aggiunge l'esibizione pronta (cantante, palco, canzone) alla scaletta.</li>
+    <li>Al passo <b>Cantante</b> il riquadro <b>Scaletta del festival</b> mostra la lista: <b>▶</b> mette in scena subito quella esibizione, <b>✕</b> la toglie, <b>Svuota scaletta</b> cancella tutto.</li>
+    <li>Alla fine delle votazioni il pulsante <b>Prossima in scaletta →</b> carica la prossima esibizione e apre il palco.</li>
+    <li>I file audio caricati si salvano sul dispositivo e restano dopo una ricarica. Se il browser non lo permette, la voce mostra «file da ricaricare».</li>
+  </ul>
+
+  <h2 id="giuria">5. Giuria con lo smartphone (QR)</h2>
+  <ul>
+    <li>Al passo Giuria il palco crea una <b>sala</b> con un codice di 5 caratteri e un QR.</li>
+    <li>I giurati inquadrano il QR con la fotocamera del telefono: si apre il telecomando <code>remote.html?room=CODICE</code>. In alternativa scrivono il codice.</li>
+    <li>Ogni telefono riceve un identificativo anonimo e può votare <b>una volta per esibizione</b>; può cambiare voto finché le votazioni sono aperte.</li>
+    <li>I telefoni devono raggiungere il palco: stessa rete Wi-Fi (programma desktop o <code>npm start</code>: il QR usa l'indirizzo IP locale del computer) oppure lo stesso sito online.</li>
+  </ul>
+
+  <h3>Voti segreti o visibili</h3>
+  <ul>
+    <li>Di norma il voto è <b>segreto</b>: il palco mostra numero di voti, media e grafico.</li>
+    <li>Il pulsante <b>Voti singoli: nascosti/visibili</b> mostra o nasconde i voti singoli con i nomi dei giurati.</li>
+    <li>Ogni giurato può scrivere il proprio nome nel telecomando (facoltativo). Senza nome compare «Giurato».</li>
+  </ul>
+
+  <h2 id="telecomando">6. Il telecomando dei giurati</h2>
+  <ul>
+    <li>Si sceglie un voto da 1 a 10 e si tocca <b>Invia voto</b>; poi compare «Voto inviato ✓» e si può cambiare voto finché le votazioni sono aperte.</li>
+    <li>Se la connessione cade, il telecomando avvisa («Connessione instabile» o «Telefono offline»), riprova da solo l'invio e si ricollega quando torna la rete.</li>
+    <li>Il <b>timer</b> delle votazioni si vede anche sul telefono.</li>
+    <li>Il pulsante <b>Testo grande</b> ingrandisce scritte e pulsanti e alza il contrasto; la scelta resta sul telefono. Le istruzioni sono in due righe: scegli un voto, tocca Invia voto.</li>
+  </ul>
+
+  <h2 id="strumenti">7. Prova giuria, timer, riapri, togli</h2>
+  <table>
+    <tr><th>Pulsante</th><th>Cosa fa</th></tr>
+    <tr><td><b>▶ Prova giuria</b></td><td>5 giurati di prova votano in pochi secondi. Serve per giocare da soli o se i telefoni non raggiungono il palco. <b>■ Ferma la prova</b> interrompe.</td></tr>
+    <tr><td><b>Timer votazioni</b></td><td>30 secondi, 1, 2 o 3 minuti (oppure nessun timer). Alla scadenza le votazioni si chiudono da sole e il risultato entra in classifica.</td></tr>
+    <tr><td><b>↺ Riapri ultima votazione</b></td><td>Riapre l'ultima esibizione chiusa, toglie il suo risultato dalla classifica e permette di cambiare voto. I voti già dati restano.</td></tr>
+    <tr><td><b>Togli ultimo risultato</b></td><td>Cancella l'ultima esibizione dalla classifica, dallo storico e i suoi voti.</td></tr>
+    <tr><td><b>Chiudi votazioni</b></td><td>Chiude subito le votazioni e mette il risultato in classifica.</td></tr>
+    <tr><td><b>Azzera il festival</b></td><td>Cancella classifica, storico, voti singoli e albo salvato; riporta i voti a nascosti.</td></tr>
+  </table>
+
+  <h2 id="classifica">8. Classifica, media olimpica, storico</h2>
+  <ul>
+    <li>La <b>classifica del festival</b> ordina le esibizioni per media (a parità, più voti; poi la prima arrivata).</li>
+    <li><b>Media olimpica</b>: il pulsante <b>Media olimpica: accesa/spenta</b> mostra in classifica la media calcolata <b>senza il voto più alto e il più basso</b>. Servono almeno 3 voti per esibizione; con meno voti resta la media normale. La scelta resta nel browser.</li>
+    <li><b>Storico delle esibizioni</b>: sotto la classifica c'è l'elenco delle esibizioni concluse con brano, palco, ora, media e numero di voti. Se i voti singoli sono visibili, lo storico mostra anche chi ha dato quale voto. Riapertura, «Togli ultimo risultato» e «Azzera il festival» aggiornano anche lo storico.</li>
+    <li>Il grafico a barre mostra quanti voti ha preso ogni punteggio da 1 a 10.</li>
+  </ul>
+
+  <h2 id="vincitore">9. Proclamazione del vincitore</h2>
+  <ul>
+    <li>Il pulsante <b>👑 Proclama il vincitore</b> apre la schermata del vincitore: podio, coriandoli, foto, nome, brano e media.</li>
+    <li><b>Salva come immagine</b> crea un PNG da condividere; <b>Chiudi</b> (o Esc, o un clic fuori) torna alla classifica.</li>
+  </ul>
+
+  <h2 id="albo">10. Albo d'oro, salva/carica il festival, esporta</h2>
+  <ul>
+    <li>La classifica si salva anche nel browser (<b>albo d'oro</b>): se la sala scade o se ne apre una nuova, il palco mostra l'albo salvato con data e ora.</li>
+    <li><b>Copia classifica</b>, <b>Salva come immagine</b> (PNG 1080 pixel) e <b>Scarica CSV</b> (per Excel o Fogli Google).</li>
+    <li><b>💾 Salva il festival</b> scarica un file <code>.json</code> con la classifica e la scaletta pronta. <b>📂 Carica il festival</b> rimette classifica e scaletta da quel file, anche su un altro computer. La musica caricata non entra nel file: resta sul tuo dispositivo.</li>
+    <li>Le sale della giuria si salvano su disco (<code>rooms.json</code>): nella cartella <code>.data/</code> per il sito web, nella cartella dati del programma desktop. Scadono dopo 12 ore di inattività.</li>
+  </ul>
+
+  <h2 id="schermo">11. Schermo intero per TV o proiettore</h2>
+  <ul>
+    <li><b>⛶ Schermo intero</b> in alto a destra (passi Esibizione e Giuria) o il tasto <b>F</b>.</li>
+    <li>Al passo Esibizione il palco riempie lo schermo; al passo Giuria il QR diventa grande e restano accanto voti, grafico e classifica.</li>
+    <li><b>✕ Esci</b>, <b>F</b> o <b>Esc</b> tornano alla vista normale.</li>
+  </ul>
+
+  <h2 id="offline">12. Gioco offline e telefoni in Wi-Fi</h2>
+  <ul>
+    <li>Il service worker salva in cache il gioco (cantanti, palchi, brano di prova, telecomando, guida): dopo la prima visita funziona anche senza connessione.</li>
+    <li>Quando esce una versione nuova compare in basso <b>«Nuova versione disponibile»</b> con il pulsante <b>Aggiorna ora</b>: toccalo per passare alla versione nuova.</li>
+    <li>Il badge <b>Offline</b> ricorda che il palco resta acceso; le votazioni via telefono richiedono il collegamento al server.</li>
+  </ul>
+
+  <h2 id="desktop">13. Programma per Windows e Linux</h2>
+  <ul>
+    <li><b>Windows:</b> <code>Festival-della-Canzone-1.0.0-setup-x64.exe</code> (installazione) oppure <code>Festival-della-Canzone-1.0.0-win-x64.exe</code> (portabile).</li>
+    <li><b>Linux Debian/Ubuntu:</b> <code>sudo dpkg -i Festival-della-Canzone-1.0.0-linux-amd64.deb</code>.</li>
+    <li>Il programma avvia il server locale (anche per i telefoni in Wi-Fi) e apre la finestra di gioco; usa la porta 3008 o una porta libera.</li>
+  </ul>
+
+  <h2 id="problemi">14. Problemi comuni</h2>
+  <table>
+    <tr><th>Problema</th><th>Soluzione</th></tr>
+    <tr><td>Il telefono apre il QR ma non trova la sala</td><td>Controlla che telefono e palco siano sulla stessa rete Wi-Fi e che il computer non abbia il firewall chiuso sulla porta 3008. In alternativa usa «Prova giuria».</td></tr>
+    <tr><td>L'audio non parte</td><td>Tocca di nuovo Play: il browser vuole un tocco per far partire il suono.</td></tr>
+    <tr><td>Il file caricato non si ritrova dopo la ricarica</td><td>Il browser non permette di salvarlo: scegli di nuovo il file audio oppure usa il brano di prova.</td></tr>
+    <tr><td>La sala non c'è più</td><td>È scaduta dopo 12 ore: al passo Giuria il gioco ne crea una nuova; la classifica resta nell'albo salvato.</td></tr>
+    <tr><td>Vedo ancora la versione vecchia</td><td>Tocca «Aggiorna ora» quando compare l'avviso, oppure ricarica la pagina.</td></tr>
+  </table>
+
+  <h2 id="privacy">15. Privacy e diritti</h2>
+  <ul>
+    <li>Nessun account e nessun tracciamento. La canzone caricata non lascia il tuo dispositivo.</li>
+    <li>Codice con licenza MIT; brano di prova «Luci sul palco» generato dal programma, libero da diritti; immagini dei cantanti e dei palchi create per questo progetto.</li>
+    <li>«Festival della Canzone» è un nome originale: il gioco non usa nomi, loghi o marchi di festival o trasmissioni reali.</li>
+  </ul>
+
+  <footer>
+    Festival della Canzone · guida completa · versione 1.0.0 · <a href="./">Torna al palco</a>
+  </footer>
+</div>
+</body>
+</html>
