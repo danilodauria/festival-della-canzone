@@ -12,6 +12,7 @@
     "start": "node server.mjs",
     "dev": "node server.mjs",
     "test": "node --test",
+    "test:browser": "node test-browser/palco.mjs",
     "desktop": "electron .",
     "dist:linux": "electron-builder --linux deb",
     "dist:win": "electron-builder --win portable nsis"

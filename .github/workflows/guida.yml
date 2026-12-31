@@ -1,0 +1,45 @@
+name: Guida PDF
+
+# Rigenera la guida completa in PDF (public/guida.pdf) quando cambia lo script
+# che la scrive, oppure a mano da Actions › Guida PDF › Run workflow.
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - strumenti/guida-pdf.py
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: guida-pdf
+  cancel-in-progress: false
+
+jobs:
+  guida:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installa reportlab
+        run: pip install --quiet reportlab
+      - name: Genera la guida in PDF
+        run: python3 strumenti/guida-pdf.py
+      - name: Salva la guida se è cambiata
+        run: |
+          if git diff --quiet -- public/guida.pdf && [ -z "$(git status --porcelain -- public/guida.pdf)" ]; then
+            echo "Guida PDF già aggiornata."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/guida.pdf
+          git commit -m "Guida completa in PDF aggiornata in automatico"
+          for prova in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 8
+          done
+          exit 1
