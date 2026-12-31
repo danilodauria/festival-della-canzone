@@ -495,6 +495,114 @@ function buildScalettaUi() {
   renderScaletta();
 }
 
+/* --- Schermo intero: palco grande e QR grande per TV o proiettore --- */
+
+let fsStyleDone = false;
+
+function injectFsStyles() {
+  if (fsStyleDone) return;
+  fsStyleDone = true;
+  const st = document.createElement('style');
+  st.id = 'fsStyles';
+  st.textContent = `
+    body.fs-mode .topbar,
+    body.fs-mode .stepper,
+    body.fs-mode .wizard-foot,
+    body.fs-mode .panel-head,
+    body.fs-mode .scene-pills { display: none !important; }
+    body.fs-mode .wizard { max-width: none; padding: 0; }
+    body.fs-mode .panel[data-panel="4"].active {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      min-height: 100vh;
+      padding: 14px 18px 60px;
+      box-sizing: border-box;
+    }
+    body.fs-mode .show-top { max-width: none; justify-content: center; margin-bottom: 2px; }
+    body.fs-mode .stage { width: min(100%, calc((100vh - 180px) * 16 / 9)); max-height: none; }
+    body.fs-mode .controls { max-width: none; margin-top: 6px; }
+    body.fs-mode .panel[data-panel="5"].active {
+      padding: 14px 18px 64px;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+    body.fs-mode .jury-grid { grid-template-columns: minmax(260px, 44vmin) 1fr; gap: 22px; }
+    body.fs-mode .qr-card { position: sticky; top: 12px; }
+    body.fs-mode .qr-box { width: min(44vmin, 560px); padding: 14px; border-radius: 20px; }
+    body.fs-mode .qr-code b { font-size: 34px; }
+    body.fs-mode .qr-url { max-width: 100%; font-size: 13px; }
+    body.fs-mode .qr-help { display: none; }
+    @media (max-width: 700px) {
+      body.fs-mode .jury-grid { grid-template-columns: 1fr; }
+      body.fs-mode .qr-card { position: static; }
+    }
+  `;
+  document.head.appendChild(st);
+}
+
+function isFullscreenOn() {
+  return document.body.classList.contains('fs-mode');
+}
+
+async function toggleFullscreen() {
+  if (isFullscreenOn()) {
+    document.body.classList.remove('fs-mode');
+    if (document.fullscreenElement && document.exitFullscreen) {
+      try { await document.exitFullscreen(); } catch { /* ignora */ }
+    }
+  } else {
+    injectFsStyles();
+    document.body.classList.add('fs-mode');
+    const el = document.documentElement;
+    if (!document.fullscreenElement && el.requestFullscreen) {
+      try { await el.requestFullscreen(); } catch { /* resta la modalita in pagina */ }
+    }
+  }
+  updateFsBtn();
+}
+
+function updateFsBtn() {
+  const btn = $('fsBtn');
+  if (!btn) return;
+  const on = isFullscreenOn();
+  btn.textContent = on ? '✕ Esci' : '⛶ Schermo intero';
+  btn.setAttribute('aria-pressed', String(on));
+  btn.hidden = !(state.step === 4 || state.step === 5);
+}
+
+function buildFullscreenUi() {
+  const btn = document.createElement('button');
+  btn.id = 'fsBtn';
+  btn.type = 'button';
+  btn.className = 'mini-btn';
+  btn.textContent = '⛶ Schermo intero';
+  btn.title = 'Palco a schermo intero, per TV o proiettore';
+  btn.setAttribute('aria-pressed', 'false');
+  btn.style.cssText = 'position:fixed;top:10px;right:12px;z-index:60';
+  btn.hidden = true;
+  document.body.appendChild(btn);
+  btn.addEventListener('click', toggleFullscreen);
+
+  document.addEventListener('fullscreenchange', () => {
+    // Uscita con Esc o con il pulsante del browser: si torna alla vista normale.
+    if (!document.fullscreenElement && document.body.classList.contains('fs-mode') && document.fullscreenEnabled) {
+      document.body.classList.remove('fs-mode');
+      updateFsBtn();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.code !== 'KeyF' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (state.step !== 4 && state.step !== 5) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    e.preventDefault();
+    toggleFullscreen();
+  });
+}
+
 const $ = (id) => document.getElementById(id);
 
 const stage = $('stage');
@@ -692,6 +800,7 @@ function updateFooter() {
   if (state.step === 5) next.disabled = false;
   const addBtn = $('addScalettaBtn');
   if (addBtn) addBtn.hidden = !(state.step === 4 && state.track && !state.track.pending);
+  updateFsBtn();
 }
 
 function goToStep(n) {
@@ -1326,4 +1435,5 @@ buildScalettaUi();
 syncSelection();
 updateOnlineBadge();
 buildAlboTools();
+buildFullscreenUi();
 boot();
