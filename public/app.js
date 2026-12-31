@@ -84,6 +84,8 @@ const state = {
   scene: SCENES[0],
   track: null,
   objectUrl: null,
+  currentFile: null,
+  pendingScalettaName: '',
   // giuria
   room: null,
   perfId: null,
@@ -324,6 +326,175 @@ function updateAlboUi() {
   }
 }
 
+/* --- Scaletta del festival: esibizioni pronte in fila --- */
+
+const SCALA_KEY = 'fdc_scaletta_v1';
+let scaletta = [];
+const scalettaFiles = new Map(); // file audio scelti, solo per questa sessione
+
+function loadScaletta() {
+  try {
+    const data = JSON.parse(localStorage.getItem(SCALA_KEY) || '[]');
+    return Array.isArray(data)
+      ? data.filter((it) => it && typeof it.id === 'string' && typeof it.avatarId === 'string')
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveScaletta() {
+  try {
+    if (!scaletta.length) localStorage.removeItem(SCALA_KEY);
+    else localStorage.setItem(SCALA_KEY, JSON.stringify(scaletta));
+  } catch { /* memoria piena: la scaletta resta in questa sessione */ }
+}
+
+function scalettaLabel(it) {
+  const av = AVATARS.find((a) => a.id === it.avatarId);
+  const sc = SCENES.find((s) => s.id === it.sceneId);
+  return `${av ? av.name : 'Cantante'} · ${sc ? sc.name : 'Palco'} · ${it.trackName}`;
+}
+
+function renderScaletta() {
+  const list = $('scalettaList');
+  if (!list) return;
+  if (!scaletta.length) {
+    list.innerHTML = '<li class="rank-empty">Nessuna esibizione in scaletta. Scegli cantante, palco e canzone, poi premi «+ Scaletta» al passo Esibizione.</li>';
+  } else {
+    list.innerHTML = scaletta.map((it, i) => {
+      const av = AVATARS.find((a) => a.id === it.avatarId);
+      const sc = SCENES.find((s) => s.id === it.sceneId);
+      const needFile = it.trackKey === 'file' && !scalettaFiles.has(it.id);
+      const label = scalettaLabel(it);
+      return `
+      <li class="rank-item">
+        <span class="rank-pos">${i + 1}</span>
+        <span class="rank-info">
+          <strong>${esc(av ? av.name : 'Cantante')}</strong>
+          <small>${esc(sc ? sc.name : 'Palco')} · ${esc(it.trackName)}${needFile ? ' · file da ricaricare' : ''}</small>
+        </span>
+        <button class="mini-btn" type="button" data-play="${esc(it.id)}" title="Metti in scena subito" aria-label="Metti in scena subito: ${esc(label)}">▶</button>
+        <button class="mini-btn" type="button" data-del="${esc(it.id)}" title="Togli dalla scaletta" aria-label="Togli dalla scaletta: ${esc(label)}">✕</button>
+      </li>`;
+    }).join('');
+  }
+  const count = $('scalettaCount');
+  if (count) count.textContent = scaletta.length ? `· ${scaletta.length} in attesa` : '';
+  updateFooter();
+}
+
+function addCurrentToScaletta() {
+  if (!state.avatar || !state.scene || !state.track || state.track.pending) return;
+  const item = {
+    id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    avatarId: state.avatar.id,
+    sceneId: state.scene.id,
+    trackKey: state.track.key,
+    trackName: state.track.name,
+  };
+  if (state.track.key === 'file' && state.currentFile) scalettaFiles.set(item.id, state.currentFile);
+  scaletta.push(item);
+  saveScaletta();
+  $('scalettaMsg').textContent = `Aggiunta alla scaletta: ${scalettaLabel(item)}.`;
+  renderScaletta();
+}
+
+function removeScalettaItem(id) {
+  scaletta = scaletta.filter((it) => it.id !== id);
+  scalettaFiles.delete(id);
+  saveScaletta();
+  renderScaletta();
+}
+
+function onScalettaClick(e) {
+  const del = e.target.closest('[data-del]');
+  if (del) {
+    removeScalettaItem(del.dataset.del);
+    return;
+  }
+  const play = e.target.closest('[data-play]');
+  if (!play) return;
+  const i = scaletta.findIndex((it) => it.id === play.dataset.play);
+  if (i < 0) return;
+  const [it] = scaletta.splice(i, 1);
+  saveScaletta();
+  renderScaletta();
+  startScalettaItem(it);
+}
+
+function startScalettaItem(item) {
+  const av = AVATARS.find((a) => a.id === item.avatarId) || AVATARS[0];
+  const sc = SCENES.find((s) => s.id === item.sceneId) || SCENES[0];
+  state.avatar = av;
+  state.scene = sc;
+  state.perfId = null;
+  state.pendingScalettaName = '';
+  state.track = null;
+  state.currentFile = null;
+  state.objectUrl = null;
+  $('songInput').value = '';
+  $('demoBtn').classList.remove('selected');
+  document.querySelector('.track-pick').classList.remove('selected');
+  trackStatus.classList.remove('error');
+
+  if (item.trackKey === 'demo') {
+    pickTrack(DEMO_TRACK);
+    goToStep(4);
+    return;
+  }
+  const file = scalettaFiles.get(item.id);
+  if (file) {
+    state.objectUrl = URL.createObjectURL(file);
+    state.currentFile = file;
+    pickTrack({ name: item.trackName, src: state.objectUrl, key: 'file' });
+    goToStep(4);
+    return;
+  }
+  state.pendingScalettaName = item.trackName;
+  syncSelection();
+  trackStatus.classList.remove('error');
+  trackStatus.textContent = `Carica di nuovo il file «${item.trackName}» per l'esibizione in scaletta.`;
+  goToStep(3);
+}
+
+function buildScalettaUi() {
+  scaletta = loadScaletta();
+  const grid = $('avatarGrid');
+  const box = document.createElement('div');
+  box.id = 'scalettaBox';
+  box.className = 'jury-card';
+  box.style.cssText = 'margin-bottom:18px';
+  box.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <h2 class="card-title" style="margin:0">Scaletta del festival <span id="scalettaCount" style="font-size:.8rem;color:#b9b2c9"></span></h2>
+      <button id="clearScalettaBtn" class="text-btn" type="button">Svuota scaletta</button>
+    </div>
+    <ol id="scalettaList" class="ranking" style="margin-top:8px"></ol>
+    <p id="scalettaMsg" role="status" aria-live="polite" style="margin:6px 0 0;font-size:.8rem;color:#b9b2c9"></p>`;
+  grid.parentNode.insertBefore(box, grid);
+
+  const addBtn = document.createElement('button');
+  addBtn.id = 'addScalettaBtn';
+  addBtn.type = 'button';
+  addBtn.className = 'ghost-btn';
+  addBtn.textContent = '+ Scaletta';
+  addBtn.title = 'Aggiungi questa esibizione alla scaletta';
+  addBtn.hidden = true;
+  $('nextBtn').parentNode.insertBefore(addBtn, $('nextBtn'));
+  addBtn.addEventListener('click', addCurrentToScaletta);
+
+  $('clearScalettaBtn').addEventListener('click', () => {
+    scaletta = [];
+    scalettaFiles.clear();
+    saveScaletta();
+    $('scalettaMsg').textContent = 'Scaletta svuotata.';
+    renderScaletta();
+  });
+  $('scalettaList').addEventListener('click', onScalettaClick);
+  renderScaletta();
+}
+
 const $ = (id) => document.getElementById(id);
 
 const stage = $('stage');
@@ -422,6 +593,7 @@ const trackStatus = $('trackStatus');
 
 function pickTrack(track) {
   state.track = track;
+  if (track.key !== 'file') state.currentFile = null;
   $('demoBtn').classList.toggle('selected', track.key === 'demo');
   document.querySelector('.track-pick').classList.toggle('selected', track.key === 'file');
   syncSelection();
@@ -439,6 +611,8 @@ $('songInput').addEventListener('change', (e) => {
   }
   if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
   state.objectUrl = URL.createObjectURL(file);
+  state.currentFile = file;
+  state.pendingScalettaName = '';
   pickTrack({ name: file.name, src: state.objectUrl, key: 'file' });
 });
 
@@ -512,9 +686,12 @@ function updateFooter() {
     4: 'Apri le votazioni →',
     5: 'Nuova esibizione →',
   };
-  next.textContent = labels[state.step] || 'Avanti →';
+  const inScaletta = state.step === 5 && scaletta.length > 0;
+  next.textContent = inScaletta ? 'Prossima in scaletta →' : (labels[state.step] || 'Avanti →');
   next.disabled = !canEnter(state.step + (state.step < 5 ? 1 : 0)) && state.step < 5;
   if (state.step === 5) next.disabled = false;
+  const addBtn = $('addScalettaBtn');
+  if (addBtn) addBtn.hidden = !(state.step === 4 && state.track && !state.track.pending);
 }
 
 function goToStep(n) {
@@ -551,10 +728,20 @@ document.querySelectorAll('#stepper button').forEach((btn) => {
 });
 
 function newPerformance() {
+  // Con la scaletta pronta si passa subito alla prossima esibizione.
+  if (scaletta.length) {
+    const item = scaletta.shift();
+    saveScaletta();
+    renderScaletta();
+    startScalettaItem(item);
+    return;
+  }
   // Torna all'inizio per un nuovo cantante, tenendo sala e classifica.
   state.track = null;
   state.perfId = null;
   state.objectUrl = null;
+  state.currentFile = null;
+  state.pendingScalettaName = '';
   $('songInput').value = '';
   $('demoBtn').classList.remove('selected');
   document.querySelector('.track-pick').classList.remove('selected');
@@ -1135,6 +1322,7 @@ async function boot() {
 renderAvatars();
 renderScenes();
 renderPills();
+buildScalettaUi();
 syncSelection();
 updateOnlineBadge();
 buildAlboTools();
