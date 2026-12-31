@@ -39,6 +39,11 @@
           <h1 id="h1">Chi sale sul palco?</h1>
           <p class="lead">Scegli il cantante. Ogni voce ha il suo stile.</p>
         </div>
+        <div class="name-box">
+          <label for="contestantName">Nome del concorrente (facoltativo)</label>
+          <input id="contestantName" class="name-input" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Per esempio: Nonna Rosa">
+          <small>Se lo lasci vuoto, in classifica compare il nome del cantante.</small>
+        </div>
         <div id="avatarGrid" class="cards avatars"></div>
       </section>
 
@@ -109,6 +114,7 @@
             <div class="singer-glow" aria-hidden="true"></div>
             <div class="singer-frame">
               <img id="avatarImg" alt="">
+              <canvas id="mouthOverlay" class="mouth-overlay" width="240" height="120" aria-hidden="true"></canvas>
               <span class="sweep" aria-hidden="true"></span>
             </div>
             <div class="singer-tag"><span id="tagAvatar"></span></div>
@@ -193,7 +199,10 @@
 
   <audio id="audio" preload="auto"></audio>
   <script src="vendor/qrcode.js"></script>
+  <script src="track-store.js"></script>
   <script src="app.js"></script>
   <script src="votes-ui.js"></script>
+  <script src="jury-extras.js"></script>
+  <script src="singer.js"></script>
 </body>
 </html>
