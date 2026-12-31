@@ -23,6 +23,13 @@ Con **Nuova esibizione** si torna al passo 1 per un altro cantante: la sala e la
 - Alla fine delle votazioni il pulsante **Nuova esibizione** diventa **Prossima in scaletta →**: carica la prossima esibizione e apre subito il palco.
 - La scaletta si salva nel browser. I file MP3 caricati restano in memoria solo per la sessione: dopo una ricarica compaiono con la nota «file da ricaricare» e il palco chiede di scegliere di nuovo il file. Il brano di prova riparte da solo.
 
+## Schermo intero (TV o proiettore)
+
+- Il pulsante **⛶ Schermo intero** in alto a destra (visibile ai passi Esibizione e Giuria) o il tasto **F** attiva lo schermo intero.
+- Al passo **Esibizione** il palco riempie lo schermo: barra in alto, passi, barra finale e pulsanti delle scene spariscono.
+- Al passo **Giuria** il QR diventa grande e restano accanto i voti in tempo reale, il grafico e la classifica.
+- **✕ Esci**, il tasto **F** o **Esc** tornano alla vista normale. Se il browser non permette lo schermo intero, il gioco usa lo stesso la vista grande nella pagina.
+
 ## Ripresa della partita
 
 - Il palco ricorda nel browser cantante, scenografia, brano di prova, passo della procedura e sala della giuria. Dopo una ricarica della pagina torni dove eri, con il QR e i voti in tempo reale.
@@ -96,7 +103,7 @@ Le stanze vivono in memoria e si salvano su disco; scadono dopo 12 ore di inatti
 
 ```
 public/
-  index.html, styles.css, app.js     procedura guidata, scaletta, palco, giuria (QR, classifica, albo d'oro)
+  index.html, styles.css, app.js     procedura guidata, scaletta, palco, giuria (QR, classifica, albo d'oro, schermo intero)
   remote.html, remote.js             telecomando della giuria per smartphone
   sw.js, manifest.json               PWA offline
   vendor/qrcode.js                   generatore QR (qrcode-generator, licenza MIT)
