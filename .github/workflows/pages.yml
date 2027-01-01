@@ -37,3 +37,15 @@ jobs:
           path: ${{ runner.temp }}/site
       - id: pages
         uses: actions/deploy-pages@v4
+      - name: Controllo del sito pubblicato
+        run: |
+          url="${{ steps.pages.outputs.page_url }}"
+          for i in $(seq 1 10); do
+            if curl -fsS "$url" | grep -q "Festival della Canzone"; then
+              echo "Sito pubblicato e raggiungibile: $url"
+              exit 0
+            fi
+            sleep 6
+          done
+          echo "Il sito pubblicato non risponde ancora." >&2
+          exit 1
