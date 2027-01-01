@@ -26,8 +26,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Prepara l'artefatto pubblico
         run: |
-          mkdir -p "$RUNNER_TEMP/site"
+          mkdir -p "$RUNNER_TEMP/site/audio"
           cp -r public/. "$RUNNER_TEMP/site/"
+          # Brano di prova statico: sul sito pubblicato il server non c'è.
+          SITE_DIR="$RUNNER_TEMP/site" node --input-type=module -e "import { renderDemoWav } from './lib/demo-audio.mjs'; import { writeFileSync } from 'node:fs'; writeFileSync(process.env.SITE_DIR + '/audio/demo-palco.wav', renderDemoWav());"
+          ls -la "$RUNNER_TEMP/site/audio"
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
         with:

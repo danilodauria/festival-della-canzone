@@ -1,5 +1,5 @@
 /* Service worker del Festival della Canzone: gioco disponibile anche offline. */
-const CACHE = 'festival-canzone-v15';
+const CACHE = 'festival-canzone-v16';
 
 const ASSETS = [
   './',
@@ -16,6 +16,7 @@ const ASSETS = [
   './jury-extras.js',
   './storico.js',
   './backup.js',
+  './sala-locale.js',
   './update-check.js',
   './applause.js',
   './singer.js',
@@ -35,6 +36,7 @@ const ASSETS = [
   './img/scene-tramonto.webp',
   './img/icon-192.png',
   './img/icon-512.png',
+  './audio/demo-palco.wav',
 ];
 
 self.addEventListener('install', (event) => {
