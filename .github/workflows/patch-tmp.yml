@@ -1,0 +1,25 @@
+name: Patch temporaneo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Applica le modifiche
+        run: python3 strumenti/patch_tmp.py .
+      - name: Controlla i file JavaScript
+        run: for f in public/*.js; do node --check "$f"; done
+      - name: Salva su main
+        run: |
+          git config user.name "danilodauria"
+          git config user.email "danilodauria.site@gmail.com"
+          git add public
+          if git diff --cached --quiet; then echo "Nessuna modifica"; exit 0; fi
+          git commit -m "Brano MP3, scaletta con conferma visibile, bocca del cantante più piccola"
+          git push
