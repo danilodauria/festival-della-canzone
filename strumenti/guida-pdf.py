@@ -284,6 +284,7 @@ def costruisci(testo):
         "Il service worker salva in cache il gioco (cantanti, palchi, brano di prova, telecomando, guida): dopo la prima visita funziona anche senza connessione.",
         "Quando esce una versione nuova compare in basso " + b("«Nuova versione disponibile»") + " con il pulsante " + b("Aggiorna ora") + ": toccalo per passare alla versione nuova.",
         "Il badge " + b("Offline") + " ricorda che il palco resta acceso; le votazioni via telefono richiedono il collegamento al server.",
+        "Se il gioco è aperto dal sito online senza server, la sala resta nel browser: la giuria vota con " + b("Prova giuria") + " e classifica, storico, media olimpica e vincitore funzionano lo stesso. Per votare dagli smartphone avvia il gioco sul computer o usa il programma desktop.",
     ]))
 
     # --- 13 ---
