@@ -67,6 +67,8 @@ Con **Nuova esibizione** si torna al passo 1 per un altro cantante: la sala e la
   - **Stessa rete Wi-Fi** (programma desktop o `npm start` sul tuo computer): il QR usa in automatico l'indirizzo IP locale del computer.
   - **Sito online** (es. pubblicato su un server): il QR usa l'indirizzo pubblico del sito.
 - Senza connessione il palco funziona lo stesso (PWA in cache). Le votazioni via telefono richiedono il collegamento al server.
+- **Sito online senza server** (GitHub Pages): il palco usa una sala locale nel browser. **Prova giuria**, timer, classifica, storico, media olimpica, riapertura e vincitore funzionano; il riquadro della giuria lo spiega e nasconde il QR. Per far votare gli smartphone serve il server locale (`npm start` o programma desktop).
+- Il brano di prova «Luci sul palco» è anche un file (`public/audio/demo-palco.wav`), quindi funziona anche dal sito statico e offline.
 
 ### Nomi dei giurati e voti visibili o segreti
 
