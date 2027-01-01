@@ -1,5 +1,5 @@
 /* Service worker del Festival della Canzone: gioco disponibile anche offline. */
-const CACHE = 'festival-canzone-v20';
+const CACHE = 'festival-canzone-v21';
 
 const ASSETS = [
   './',
@@ -30,6 +30,10 @@ const ASSETS = [
   './img/avatar-aisha.webp',
   './img/avatar-marco.webp',
   './img/avatar-nino.webp',
+  './img/avatar-sofia.webp',
+  './img/avatar-diego.webp',
+  './img/avatar-yuki.webp',
+  './img/avatar-zoe.webp',
   './img/scene-arena.webp',
   './img/scene-neon.webp',
   './img/scene-opera.webp',

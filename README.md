@@ -11,7 +11,7 @@ Il gioco del festival della canzone: scegli un cantante, scegli il palco, porta 
 
 ## Come si gioca (procedura guidata a 5 passi)
 
-1. **Cantante** — quattro voci: Luna Vale (Pop), Marco Ferro (Rock), Aisha Moon (R&B / Soul), Nino Riva (Melodia). Si può scrivere anche il nome del concorrente (facoltativo): se manca, in classifica compare il nome del cantante.
+1. **Cantante** — otto voci: Luna Vale (Pop), Marco Ferro (Rock), Aisha Moon (R&B / Soul), Nino Riva (Melodia), Sofia Blu (Cantautorato), Diego Sol (Latin Pop), Yuki Hana (Elettronica), Zoe Flash (Rap). Si può scrivere anche il nome del concorrente (facoltativo): se manca, in classifica compare il nome del cantante.
 2. **Palco** — quattro scenografie: Arena, Neon Club, Teatro dell'Opera, Festival al Tramonto. Si può cambiare scena anche durante l'esibizione.
 3. **Canzone** — carica il tuo MP3 (o WAV, M4A, OGG; il file resta sul tuo dispositivo) oppure usa il brano strumentale di prova «Luci sul palco» (24 secondi, originale).
 4. **Esibizione** — il cantante sale sul palco e canta con la voce della canzone: muove il corpo a tempo e apre e chiude la bocca in sincronia con la musica. Luci, fasci, pulviscolo ed equalizzatore seguono il suono. Play, pausa, avanzamento e ripetizione.

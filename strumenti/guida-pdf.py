@@ -184,7 +184,7 @@ def costruisci(testo):
     # --- 2 ---
     F.append(par("2. I cinque passi", "h2"))
     F.append(elenco([
-        b("Cantante:") + " quattro voci: Luna Vale (Pop), Marco Ferro (Rock), Aisha Moon (R&amp;B / Soul), Nino Riva (Melodia). Puoi scrivere anche il nome del concorrente (facoltativo): se manca, in classifica compare il nome del cantante.",
+        b("Cantante:") + " otto voci: Luna Vale (Pop), Marco Ferro (Rock), Aisha Moon (R&amp;B / Soul), Nino Riva (Melodia), Sofia Blu (Cantautorato), Diego Sol (Latin Pop), Yuki Hana (Elettronica), Zoe Flash (Rap). Puoi scrivere anche il nome del concorrente (facoltativo): se manca, in classifica compare il nome del cantante.",
         b("Palco:") + " quattro scenografie: Arena, Neon Club, Teatro dell'Opera, Festival al Tramonto. Si può cambiare scena anche durante l'esibizione.",
         b("Canzone:") + " carica un tuo file audio (MP3, WAV, M4A, OGG) oppure usa il brano di prova «Luci sul palco» (24 secondi, originale). Il file non viene mai inviato in rete.",
         b("Esibizione:") + " il cantante sale sul palco e canta. Play, pausa, avanzamento, tempo, ripetizione, volume del dispositivo.",

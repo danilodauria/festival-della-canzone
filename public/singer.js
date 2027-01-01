@@ -21,6 +21,10 @@
     marco: { x: 0.516, y: 0.381, w: 0.150, h: 0.062, lip: '#a2584a', lipDark: '#7a3a31' },
     aisha: { x: 0.523, y: 0.356, w: 0.188, h: 0.062, lip: '#9c4843', lipDark: '#722e2b' },
     nino:  { x: 0.524, y: 0.428, w: 0.200, h: 0.048, lip: '#ad6557', lipDark: '#804035' },
+    sofia: { x: 0.498, y: 0.404, w: 0.185, h: 0.060, lip: '#b2564f', lipDark: '#853633' },
+    diego: { x: 0.487, y: 0.463, w: 0.200, h: 0.066, lip: '#a05a4a', lipDark: '#7a3c32' },
+    yuki:  { x: 0.482, y: 0.435, w: 0.200, h: 0.062, lip: '#b05056', lipDark: '#84363c' },
+    zoe:   { x: 0.475, y: 0.477, w: 0.195, h: 0.062, lip: '#8e4a44', lipDark: '#66302c' },
   };
 
   let mouthBox = MOUTHS.luna;
@@ -64,13 +68,14 @@
 
     const cx = W / 2;
     const cy = H / 2;
-    const rx = W * (0.42 + 0.05 * open);
-    const ry = H * (0.10 + 0.34 * open);
+    // Bocca proporzionata al viso: un po' più piccola, sembra del personaggio.
+    const rx = W * (0.33 + 0.04 * open);
+    const ry = H * (0.08 + 0.28 * open);
 
     // Labbra (bordo esterno).
     ctx.fillStyle = m.lip;
     ctx.beginPath();
-    ctx.ellipse(cx, cy, rx * 1.07, ry + H * 0.06, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy, rx * 1.05, ry + H * 0.05, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Interno della bocca.

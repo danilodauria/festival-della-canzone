@@ -33,6 +33,34 @@ const AVATARS = [
     bio: "Voce d'altri tempi, eleganza e stile.",
     img: 'img/avatar-nino.webp',
   },
+  {
+    id: 'sofia',
+    name: 'Sofia Blu',
+    genre: 'Cantautorato',
+    bio: 'Storie semplici, voce calda.',
+    img: 'img/avatar-sofia.webp',
+  },
+  {
+    id: 'diego',
+    name: 'Diego Sol',
+    genre: 'Latin Pop',
+    bio: 'Ritmo latino, sole e allegria.',
+    img: 'img/avatar-diego.webp',
+  },
+  {
+    id: 'yuki',
+    name: 'Yuki Hana',
+    genre: 'Elettronica',
+    bio: 'Suoni moderni, stile elettrico.',
+    img: 'img/avatar-yuki.webp',
+  },
+  {
+    id: 'zoe',
+    name: 'Zoe Flash',
+    genre: 'Rap',
+    bio: 'Parole veloci, carattere forte.',
+    img: 'img/avatar-zoe.webp',
+  },
 ];
 
 const SCENES = [
