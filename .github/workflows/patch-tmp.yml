@@ -1,0 +1,29 @@
+name: Patch temporaneo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Applica le modifiche
+        run: |
+          tr -d '\n' < strumenti/patch_tmp.b64 | base64 -d | gunzip > /tmp/patch_tmp.diff
+          git apply --whitespace=nowarn /tmp/patch_tmp.diff
+      - name: Controlla i file
+        run: |
+          for f in public/*.js; do node --check "$f"; done
+          python3 -m py_compile strumenti/guida-pdf.py
+      - name: Salva su main
+        run: |
+          git config user.name "danilodauria"
+          git config user.email "danilodauria.site@gmail.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nessuna modifica"; exit 0; fi
+          git commit -m "Migliorie: volume applausi, ordine scaletta, Installa app, controllo del sito"
+          git push
