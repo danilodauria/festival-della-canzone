@@ -175,7 +175,7 @@ def costruisci(testo):
     # --- 1 ---
     F.append(par("1. Avvio del gioco", "h2"))
     F.append(elenco([
-        b("Sito web (PWA):") + " apri l'indirizzo del gioco nel browser. Per installarlo come app usa il pulsante di installazione del browser (su smartphone: «Aggiungi a schermata Home»).",
+        b("Sito web (PWA):") + " apri l'indirizzo del gioco nel browser. Per installarlo come app tocca " + b("Installa app") + " in alto (compare quando il browser lo permette) oppure usa il pulsante di installazione del browser (su smartphone: «Aggiungi a schermata Home»).",
         b("Programma desktop:") + " installa " + code("Festival-della-Canzone-1.0.0-setup-x64.exe") + " su Windows oppure " + code("Festival-della-Canzone-1.0.0-linux-amd64.deb") + " su Linux. I file sono nella pagina Releases di GitHub.",
         b("Dal codice:") + " con Node.js 22 o più recente, apri la cartella del progetto, esegui " + code("npm start") + " e apri " + code("http://localhost:3008") + ".",
         "Il gioco ricorda nel browser cantante, palco, brano, passo e sala: dopo una ricarica torni dove eri. Il file audio caricato resta nella memoria del dispositivo.",
@@ -190,6 +190,7 @@ def costruisci(testo):
         b("Esibizione:") + " il cantante sale sul palco e canta. Play, pausa, avanzamento, tempo, ripetizione, volume del dispositivo.",
         b("Giuria:") + " il palco mostra il codice QR e il codice sala; i giurati votano da 1 a 10 e i voti arrivano in tempo reale.",
     ]))
+    F.append(par(b("Applausi e tifo.") + " A fine esibizione si sentono gli applausi; quando la giuria chiude con una media di 8 o più (con almeno 3 voti) arriva il tifo. I suoni sono creati dal browser, senza file audio. Al passo Esibizione, accanto ai palchi, ci sono il pulsante " + b("Applausi: sì/no") + " e il cursore " + b("Volume") + " (da 0 a 100%): la scelta resta nel browser.", "p"))
     F.append(par("In basso ci sono " + b("← Indietro") + " e " + b("Avanti →") + " (oppure " + b("Nuova esibizione →") + " al passo Giuria). Tutto si salva da solo.", "p"))
 
     # --- 3 ---
@@ -204,7 +205,7 @@ def costruisci(testo):
     F.append(par("4. Scaletta del festival", "h2"))
     F.append(elenco([
         "Al passo " + b("Esibizione") + " il pulsante " + b("+ Scaletta") + " aggiunge l'esibizione pronta (cantante, palco, canzone) alla scaletta.",
-        "Al passo " + b("Cantante") + " il riquadro " + b("Scaletta del festival") + " mostra la lista: ▶ mette in scena subito quella esibizione, ✕ la toglie, «Svuota scaletta» cancella tutto.",
+        "Al passo " + b("Cantante") + " il riquadro " + b("Scaletta del festival") + " mostra la lista: ↑ e ↓ spostano l'esibizione, ▶ la mette in scena subito, ✕ la toglie, «Svuota scaletta» cancella tutto. L'ordine resta salvato nel browser.",
         "Alla fine delle votazioni " + b("Prossima in scaletta →") + " carica la prossima esibizione e apre il palco.",
         "I file audio caricati si salvano sul dispositivo e restano dopo una ricarica. Se il browser non lo permette, la voce mostra «file da ricaricare».",
     ]))

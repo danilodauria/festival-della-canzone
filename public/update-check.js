@@ -14,6 +14,51 @@
   let banner = null;
   let reg = null;
   let hadController = false;
+  let installEvent = null;
+
+  /* --- Installa come app: il pulsante compare quando il browser lo permette --- */
+
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+      || window.navigator.standalone === true;
+  }
+
+  function buildInstallButton() {
+    if (byId('installBtn') || isStandalone()) return;
+    const links = document.querySelector('.topbar-links');
+    if (!links) return;
+    const btn = document.createElement('button');
+    btn.id = 'installBtn';
+    btn.type = 'button';
+    btn.className = 'topbar-link';
+    btn.textContent = 'Installa app';
+    btn.title = 'Installa il gioco come app sul dispositivo';
+    btn.hidden = !installEvent;
+    links.insertBefore(btn, links.firstChild);
+    btn.addEventListener('click', async () => {
+      if (!installEvent) return;
+      const ev = installEvent;
+      installEvent = null;
+      btn.hidden = true;
+      try {
+        ev.prompt();
+        await ev.userChoice;
+      } catch { /* si può installare dal menu del browser */ }
+    });
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    installEvent = e;
+    const btn = byId('installBtn');
+    if (btn) btn.hidden = false;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    installEvent = null;
+    const btn = byId('installBtn');
+    if (btn) btn.hidden = true;
+  });
 
   function showBanner() {
     if (!banner) {
@@ -45,6 +90,7 @@
   }
 
   window.addEventListener('load', async () => {
+    buildInstallButton();
     hadController = Boolean(navigator.serviceWorker.controller);
     try {
       reg = await navigator.serviceWorker.register('./sw.js');

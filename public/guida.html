@@ -80,7 +80,7 @@
 
   <h2 id="avvio">1. Avvio del gioco</h2>
   <ul>
-    <li><b>Sito web / PWA:</b> apri l'indirizzo del gioco nel browser. Per installarlo come app usa il pulsante di installazione del browser (su smartphone: «Aggiungi a schermata Home»).</li>
+    <li><b>Sito web / PWA:</b> apri l'indirizzo del gioco nel browser. Per installarlo come app tocca <b>Installa app</b> in alto (compare quando il browser lo permette) oppure usa il pulsante di installazione del browser (su smartphone: «Aggiungi a schermata Home»).</li>
     <li><b>Programma desktop:</b> installa <code>Festival-della-Canzone-1.0.0-setup-x64.exe</code> (Windows) oppure <code>Festival-della-Canzone-1.0.0-linux-amd64.deb</code> (Linux). I file si scaricano dalla pagina Releases di GitHub.</li>
     <li><b>Dal codice:</b> con Node.js 22 o più recente, apri la cartella del progetto ed esegui <code>npm start</code>, poi apri <code>http://localhost:3008</code>.</li>
     <li>Il gioco ricorda nel browser cantante, palco, brano, passo e sala: dopo una ricarica torni dove eri.</li>
@@ -94,6 +94,7 @@
     <li><b>Esibizione</b> — il cantante sale sul palco e canta. Play, pausa, avanzamento, tempo, ripetizione, volume del dispositivo.</li>
     <li><b>Giuria</b> — il palco mostra il QR e il codice sala; i giurati votano da 1 a 10; i voti arrivano in tempo reale.</li>
   </ol>
+  <p><b>Applausi e tifo.</b> A fine esibizione si sentono gli applausi; quando la giuria chiude con una media di 8 o più (con almeno 3 voti) arriva il tifo. I suoni sono creati dal browser, senza file audio. Al passo Esibizione, accanto ai palchi, ci sono il pulsante <b>Applausi: sì/no</b> e il cursore <b>Volume</b> (da 0 a 100%): la scelta resta nel browser.</p>
   <p>In basso ci sono <b>← Indietro</b> e <b>Avanti →</b> (o <b>Nuova esibizione →</b> al passo Giuria). Tutto si salva da solo.</p>
 
   <h2 id="cantante">3. Il cantante canta e si muove</h2>
@@ -106,7 +107,7 @@
   <h2 id="scaletta">4. Scaletta del festival</h2>
   <ul>
     <li>Al passo <b>Esibizione</b> il pulsante <b>+ Scaletta</b> aggiunge l'esibizione pronta (cantante, palco, canzone) alla scaletta.</li>
-    <li>Al passo <b>Cantante</b> il riquadro <b>Scaletta del festival</b> mostra la lista: <b>▶</b> mette in scena subito quella esibizione, <b>✕</b> la toglie, <b>Svuota scaletta</b> cancella tutto.</li>
+    <li>Al passo <b>Cantante</b> il riquadro <b>Scaletta del festival</b> mostra la lista: <b>↑</b> e <b>↓</b> spostano l'esibizione, <b>▶</b> la mette in scena subito, <b>✕</b> la toglie, <b>Svuota scaletta</b> cancella tutto. L'ordine resta salvato nel browser.</li>
     <li>Alla fine delle votazioni il pulsante <b>Prossima in scaletta →</b> carica la prossima esibizione e apre il palco.</li>
     <li>I file audio caricati si salvano sul dispositivo e restano dopo una ricarica. Se il browser non lo permette, la voce mostra «file da ricaricare».</li>
   </ul>

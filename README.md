@@ -23,13 +23,14 @@ Con **Nuova esibizione** si torna al passo 1 per un altro cantante: la sala e la
 
 - **Storico delle esibizioni**: sotto la classifica c'è l'elenco delle esibizioni concluse con brano, palco, ora, media e numero di voti. Se i voti singoli sono visibili, lo storico mostra anche chi ha dato quale voto. Riapertura, «Togli ultimo risultato» e «Azzera il festival» aggiornano anche lo storico.
 - **Media olimpica**: il pulsante **Media olimpica: accesa/spenta** mostra in classifica la media calcolata senza il voto più alto e il più basso (servono almeno 3 voti per esibizione). La scelta resta nel browser.
-- **Applausi e tifo**: a fine esibizione si sentono gli applausi; quando la giuria chiude con una media di 8 o più (con almeno 3 voti) arriva il tifo. I suoni sono creati dal browser, senza file audio. Il pulsante **Applausi: sì/no** li spegne.
+- **Applausi e tifo**: a fine esibizione si sentono gli applausi; quando la giuria chiude con una media di 8 o più (con almeno 3 voti) arriva il tifo. I suoni sono creati dal browser, senza file audio. Il pulsante **Applausi: sì/no** li spegne. Accanto c'è il cursore **Volume** (da 0 a 100%): regola il volume di applausi e tifo e la scelta resta nel browser.
 - **Nuova versione disponibile**: quando esce una versione nuova del gioco compare in basso l'avviso con **Aggiorna ora**.
 
 ## Scaletta del festival
 
 - Al passo **Esibizione** il pulsante **+ Scaletta** aggiunge l'esibizione pronta (cantante, palco, canzone) alla scaletta.
 - Al passo **Cantante** il riquadro **Scaletta del festival** mostra la lista in ordine:
+  - **↑** e **↓** spostano l'esibizione su o giù nell'ordine della scaletta (l'ordine resta salvato nel browser).
   - **▶** mette in scena subito quella esibizione (la toglie dalla lista).
   - **✕** la toglie dalla lista. **Svuota scaletta** cancella tutto.
 - Alla fine delle votazioni il pulsante **Nuova esibizione** diventa **Prossima in scaletta →**: carica la prossima esibizione e apre subito il palco.
@@ -104,7 +105,7 @@ npm install        # solo per gli strumenti desktop; il gioco web non ha dipende
 npm start          # apre il server su http://localhost:3008
 ```
 
-Nel browser: `http://localhost:3008`. Per installare la PWA come app usa il pulsante di installazione del browser (o "Aggiungi a schermata Home" sullo smartphone). Il service worker (`public/sw.js`) salva in cache cantanti, palchi, brano di prova e telecomando: dopo la prima visita il gioco funziona anche offline.
+Nel browser: `http://localhost:3008`. Per installare la PWA come app usa il pulsante **Installa app** in alto (compare quando il browser lo permette), il pulsante di installazione del browser o "Aggiungi a schermata Home" sullo smartphone. Il service worker (`public/sw.js`) salva in cache cantanti, palchi, brano di prova e telecomando: dopo la prima visita il gioco funziona anche offline.
 
 ## Test automatici
 
@@ -114,7 +115,7 @@ node --test        # oppure: npm test
 
 I test coprono le API del server: sale, voti, voti singoli, azzeramento, riapertura, ultimo risultato, timer, classifica, storico e media olimpica. Il workflow `.github/workflows/test.yml` li esegue a ogni modifica su `main` e nelle richieste di modifica.
 
-Test del palco nel browser (Playwright + Chromium): `node test-browser/palco.mjs`. Controlla il gioco vero: play, bocca e movimento del cantante, prova giuria, classifica, storico, media olimpica, riapertura, salva/carica il festival, telecomando con testo grande e guida. In locale servono `npm install --no-save playwright` e `npx playwright install chromium`; il workflow dei test lo esegue su ogni modifica.
+Test del palco nel browser (Playwright + Chromium): `node test-browser/palco.mjs`. Controlla il gioco vero: play, bocca e movimento del cantante, prova giuria, classifica, storico, media olimpica, riapertura, salva/carica il festival, telecomando con testo grande e guida. In locale servono `npm install --no-save playwright` e `npx playwright install chromium`; il workflow dei test lo esegue su ogni modifica. Il workflow `.github/workflows/pages.yml` pubblica la PWA su GitHub Pages a ogni push su `main` e, dopo la pubblicazione, controlla che il sito risponda.
 
 ## Programma desktop (`.exe` e `.deb`)
 
@@ -166,7 +167,7 @@ public/
   jury-extras.js                     prova giuria, timer, riapri/togli ultimo risultato, proclamazione del vincitore
   storico.js                         storico delle esibizioni e media olimpica
   backup.js                          salva e carica il festival (file JSON)
-  update-check.js                    avviso «Nuova versione disponibile» e Aggiorna ora
+  update-check.js                    avviso «Nuova versione disponibile», Aggiorna ora e pulsante Installa app
   applause.js                        applausi e tifo creati dal browser
   remote.html, remote.js             telecomando della giuria per smartphone (riprova da solo, nome facoltativo)
   remote-big.js                      telecomando con testo grande

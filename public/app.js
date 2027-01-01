@@ -371,6 +371,8 @@ function renderScaletta() {
       const sc = SCENES.find((s) => s.id === it.sceneId);
       const needFile = it.trackKey === 'file' && !scalettaFiles.has(it.id);
       const label = scalettaLabel(it);
+      const first = i === 0;
+      const last = i === scaletta.length - 1;
       return `
       <li class="rank-item">
         <span class="rank-pos">${i + 1}</span>
@@ -378,8 +380,12 @@ function renderScaletta() {
           <strong>${esc(it.contestantName || (av ? av.name : 'Cantante'))}</strong>
           <small>${esc(sc ? sc.name : 'Palco')} · ${esc(it.trackName)}${needFile ? ' · file da ricaricare' : ''}</small>
         </span>
-        <button class="mini-btn" type="button" data-play="${esc(it.id)}" title="Metti in scena subito" aria-label="Metti in scena subito: ${esc(label)}">▶</button>
-        <button class="mini-btn" type="button" data-del="${esc(it.id)}" title="Togli dalla scaletta" aria-label="Togli dalla scaletta: ${esc(label)}">✕</button>
+        <span class="scal-actions">
+          <button class="mini-btn" type="button" data-up="${esc(it.id)}" title="Sposta su" aria-label="Sposta su: ${esc(label)}"${first ? ' disabled' : ''}>↑</button>
+          <button class="mini-btn" type="button" data-down="${esc(it.id)}" title="Sposta giù" aria-label="Sposta giù: ${esc(label)}"${last ? ' disabled' : ''}>↓</button>
+          <button class="mini-btn" type="button" data-play="${esc(it.id)}" title="Metti in scena subito" aria-label="Metti in scena subito: ${esc(label)}">▶</button>
+          <button class="mini-btn" type="button" data-del="${esc(it.id)}" title="Togli dalla scaletta" aria-label="Togli dalla scaletta: ${esc(label)}">✕</button>
+        </span>
       </li>`;
     }).join('');
   }
@@ -467,10 +473,26 @@ async function preloadScalettaFiles() {
   renderScaletta();
 }
 
+function moveScalettaItem(id, dir) {
+  const i = scaletta.findIndex((it) => it.id === id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= scaletta.length) return;
+  [scaletta[i], scaletta[j]] = [scaletta[j], scaletta[i]];
+  saveScaletta();
+  renderScaletta();
+}
+
 function onScalettaClick(e) {
   const del = e.target.closest('[data-del]');
   if (del) {
     removeScalettaItem(del.dataset.del);
+    return;
+  }
+  const up = e.target.closest('[data-up]');
+  const down = e.target.closest('[data-down]');
+  if (up || down) {
+    const id = up ? up.dataset.up : down.dataset.down;
+    moveScalettaItem(id, up ? -1 : 1);
     return;
   }
   const play = e.target.closest('[data-play]');

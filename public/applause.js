@@ -13,15 +13,27 @@
 (function () {
   const byId = (id) => document.getElementById(id);
   const FX_KEY = 'fdc_applausi_v1';
+  const VOL_KEY = 'fdc_applausi_vol_v1';
+  const MAX_GAIN = 1.45; // guadagno massimo: già provato per non distorcere
 
   let enabled = true;
+  let volume = 1; // 0..1, regolato dal cursore «Volume»
   let fx = null;
   let master = null;
   let btn = null;
+  let volRange = null;
+  let volVal = null;
   let lastCheerId = null;
   const noiseCache = new WeakMap();
 
   try { enabled = localStorage.getItem(FX_KEY) !== '0'; } catch { /* ignora */ }
+  try {
+    const rawVol = localStorage.getItem(VOL_KEY);
+    if (rawVol != null) {
+      const v = Number(rawVol);
+      if (Number.isFinite(v)) volume = Math.min(1, Math.max(0, v / 100));
+    }
+  } catch { /* ignora */ }
 
   /* Due basi di rumore, riusate per tutti i suoni:
      - bianco: secco, per il battito delle mani;
@@ -63,7 +75,7 @@
     if (!fx) {
       try { fx = new Ctx(); } catch { fx = null; return null; }
       master = fx.createGain();
-      master.gain.value = 1.45;
+      master.gain.value = MAX_GAIN * volume;
       let out = master;
       // Limitatore: alza il volume senza far gracchiare i suoni forti.
       if (fx.createDynamicsCompressor) {
@@ -309,12 +321,36 @@
   }
 
   // Utile per le prove: si possono disegnare i suoni anche fuori dal palco.
-  window.fdcFx = { playApplause, playCheer, buildApplause, buildCheer };
+  window.fdcFx = { playApplause, playCheer, buildApplause, buildCheer, setVolume };
+
+  function applyVolume() {
+    if (master) master.gain.value = MAX_GAIN * volume;
+  }
+
+  function paintVol() {
+    if (!volRange) return;
+    const pct = Math.round(volume * 100);
+    volRange.value = String(pct);
+    volRange.style.setProperty('--p', pct + '%');
+    volRange.disabled = !enabled;
+    if (volVal) volVal.textContent = pct + '%';
+  }
+
+  /** Cambia il volume di applausi e tifo (0..100) e lo ricorda nel browser. */
+  function setVolume(percent) {
+    const p = Number(percent);
+    if (!Number.isFinite(p)) return;
+    volume = Math.min(100, Math.max(0, p)) / 100;
+    applyVolume();
+    paintVol();
+    try { localStorage.setItem(VOL_KEY, String(Math.round(volume * 100))); } catch { /* ignora */ }
+  }
 
   function paintBtn() {
     if (!btn) return;
     btn.textContent = enabled ? 'Applausi: sì' : 'Applausi: no';
     btn.setAttribute('aria-pressed', String(enabled));
+    paintVol();
   }
 
   function init() {
@@ -325,8 +361,24 @@
     btn.type = 'button';
     btn.className = 'mini-btn fx-btn';
     btn.title = 'Applausi a fine esibizione e tifo per la media alta';
+
+    const ctrl = document.createElement('div');
+    ctrl.className = 'fx-ctrl';
+    ctrl.appendChild(btn);
+
+    const vol = document.createElement('label');
+    vol.className = 'fx-vol';
+    vol.title = 'Volume di applausi e tifo';
+    vol.innerHTML = `
+      <input id="fxVol" class="fx-vol-range" type="range" min="0" max="100" step="5" aria-label="Volume di applausi e tifo">
+      <span id="fxVolVal" class="fx-vol-val">100%</span>`;
+    ctrl.appendChild(vol);
+
     const pills = byId('scenePills');
-    if (pills && pills.parentNode) pills.parentNode.appendChild(btn);
+    if (pills && pills.parentNode) pills.parentNode.appendChild(ctrl);
+    volRange = byId('fxVol');
+    volVal = byId('fxVolVal');
+    if (volRange) volRange.addEventListener('input', () => setVolume(volRange.value));
     paintBtn();
 
     btn.addEventListener('click', () => {

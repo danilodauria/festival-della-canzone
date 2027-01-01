@@ -1,5 +1,5 @@
 /* Service worker del Festival della Canzone: gioco disponibile anche offline. */
-const CACHE = 'festival-canzone-v19';
+const CACHE = 'festival-canzone-v20';
 
 const ASSETS = [
   './',
