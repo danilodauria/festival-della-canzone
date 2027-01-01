@@ -17,14 +17,14 @@
   /* Riquadro della bocca in ogni ritratto (frazioni dell'immagine 440x592):
      centro x/y e larghezza/altezza a bocca aperta, misurate sulle foto. */
   const MOUTHS = {
-    luna:  { x: 0.510, y: 0.416, w: 0.215, h: 0.062, lip: '#b8504c', lipDark: '#8c3634' },
-    marco: { x: 0.516, y: 0.381, w: 0.150, h: 0.062, lip: '#a2584a', lipDark: '#7a3a31' },
-    aisha: { x: 0.523, y: 0.356, w: 0.188, h: 0.062, lip: '#9c4843', lipDark: '#722e2b' },
-    nino:  { x: 0.524, y: 0.428, w: 0.200, h: 0.048, lip: '#ad6557', lipDark: '#804035' },
-    sofia: { x: 0.498, y: 0.404, w: 0.185, h: 0.060, lip: '#b2564f', lipDark: '#853633' },
-    diego: { x: 0.487, y: 0.463, w: 0.200, h: 0.066, lip: '#a05a4a', lipDark: '#7a3c32' },
-    yuki:  { x: 0.482, y: 0.435, w: 0.200, h: 0.062, lip: '#b05056', lipDark: '#84363c' },
-    zoe:   { x: 0.475, y: 0.477, w: 0.195, h: 0.062, lip: '#8e4a44', lipDark: '#66302c' },
+    luna:  { x: 0.517, y: 0.416, w: 0.215, h: 0.062, lip: '#b8504c', lipDark: '#8c3634' },
+    marco: { x: 0.514, y: 0.377, w: 0.200, h: 0.062, lip: '#a2584a', lipDark: '#7a3a31' },
+    aisha: { x: 0.542, y: 0.351, w: 0.228, h: 0.066, lip: '#9c4843', lipDark: '#722e2b' },
+    nino:  { x: 0.524, y: 0.417, w: 0.200, h: 0.048, lip: '#ad6557', lipDark: '#804035' },
+    sofia: { x: 0.502, y: 0.404, w: 0.195, h: 0.062, lip: '#b2564f', lipDark: '#853633' },
+    diego: { x: 0.500, y: 0.464, w: 0.205, h: 0.066, lip: '#a05a4a', lipDark: '#7a3c32' },
+    yuki:  { x: 0.489, y: 0.435, w: 0.200, h: 0.062, lip: '#b05056', lipDark: '#84363c' },
+    zoe:   { x: 0.498, y: 0.483, w: 0.205, h: 0.066, lip: '#8e4a44', lipDark: '#66302c' },
   };
 
   let mouthBox = MOUTHS.luna;
