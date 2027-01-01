@@ -1,0 +1,35 @@
+name: Push extra (temporaneo)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pillow
+        run: python3 -m pip install --quiet pillow
+      - name: Applica modifiche
+        run: python3 tmp-push/apply.py
+      - name: Controlla sintassi
+        run: |
+          node --check public/app.js
+          node --check public/singer.js
+          node --check public/sw.js
+          python3 -m py_compile strumenti/guida-pdf.py
+      - name: Commit e push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/app.js public/singer.js public/sw.js README.md public/guida.html strumenti/guida-pdf.py PROMEMORIA.md public/img/avatar-sofia.webp public/img/avatar-diego.webp public/img/avatar-yuki.webp public/img/avatar-zoe.webp
+          git commit -m "Otto cantanti, bocca più piccola e promemoria"
+          git push
