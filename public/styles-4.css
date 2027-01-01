@@ -116,6 +116,62 @@
 .topbar-link:hover { background: rgba(232, 195, 122, 0.12); }
 
 /* ============================================================
+   CARICA IL BRANO: PULSANTE, TRASCINA E RILASCIA, MESSAGGIO
+   ============================================================ */
+
+button.track-pick {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.track-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.track-box.dragover {
+  outline: 2px dashed var(--gold);
+  outline-offset: 6px;
+  border-radius: var(--radius);
+}
+
+/* Messaggio breve in basso (per esempio «Aggiunta alla scaletta») */
+.fdc-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%) translateY(10px);
+  z-index: 96;
+  max-width: calc(100% - 28px);
+  padding: 10px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(232, 195, 122, 0.55);
+  background: rgba(18, 14, 30, 0.96);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.fdc-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+#addScalettaBtn.added {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* ============================================================
    TELECOMANDO: TESTO GRANDE E ISTRUZIONI BREVI
    ============================================================ */
 

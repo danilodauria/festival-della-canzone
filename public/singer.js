@@ -14,24 +14,42 @@
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  /* Riquadro della bocca in ogni ritratto (frazioni di larghezza e altezza). */
+  /* Riquadro della bocca in ogni ritratto (frazioni dell'immagine 440x592):
+     centro x/y e larghezza/altezza a bocca aperta, misurate sulle foto. */
   const MOUTHS = {
-    luna:  { x: 0.495, y: 0.392, w: 0.200, h: 0.092, lip: '#b8504c', lipDark: '#8c3634' },
-    marco: { x: 0.455, y: 0.372, w: 0.220, h: 0.094, lip: '#a2584a', lipDark: '#7a3a31' },
-    aisha: { x: 0.445, y: 0.364, w: 0.205, h: 0.090, lip: '#9c4843', lipDark: '#722e2b' },
-    nino:  { x: 0.480, y: 0.414, w: 0.185, h: 0.088, lip: '#ad6557', lipDark: '#804035' },
+    luna:  { x: 0.510, y: 0.416, w: 0.215, h: 0.062, lip: '#b8504c', lipDark: '#8c3634' },
+    marco: { x: 0.516, y: 0.381, w: 0.150, h: 0.062, lip: '#a2584a', lipDark: '#7a3a31' },
+    aisha: { x: 0.523, y: 0.356, w: 0.188, h: 0.062, lip: '#9c4843', lipDark: '#722e2b' },
+    nino:  { x: 0.524, y: 0.428, w: 0.200, h: 0.048, lip: '#ad6557', lipDark: '#804035' },
   };
 
   let mouthBox = MOUTHS.luna;
 
+  /* La foto è ritagliata con object-fit: cover e object-position: 50% 22%:
+     la bocca si posiziona con la stessa proporzione, così resta sul viso. */
   function placeMouth() {
     const id = (typeof state !== 'undefined' && state.avatar) ? state.avatar.id : '';
     const m = MOUTHS[id] || MOUTHS.luna;
     mouthBox = m;
-    canvas.style.left = ((m.x - m.w / 2) * 100).toFixed(2) + '%';
-    canvas.style.top = ((m.y - m.h / 2) * 100).toFixed(2) + '%';
-    canvas.style.width = (m.w * 100).toFixed(2) + '%';
-    canvas.style.height = (m.h * 100).toFixed(2) + '%';
+    const img = document.getElementById('avatarImg');
+    const frame = canvas.parentElement;
+    if (!img || !frame) return;
+    const fw = frame.clientWidth;
+    const fh = frame.clientHeight;
+    if (!fw || !fh) return;
+    const nw = img.naturalWidth || 440;
+    const nh = img.naturalHeight || 592;
+    const scale = Math.max(fw / nw, fh / nh);
+    const dispW = nw * scale;
+    const dispH = nh * scale;
+    const offX = (fw - dispW) * 0.5;
+    const offY = (fh - dispH) * 0.22;
+    const left = offX + (m.x - m.w / 2) * dispW;
+    const top = offY + (m.y - m.h / 2) * dispH;
+    canvas.style.left = ((left / fw) * 100).toFixed(2) + '%';
+    canvas.style.top = ((top / fh) * 100).toFixed(2) + '%';
+    canvas.style.width = ((m.w * dispW / fw) * 100).toFixed(2) + '%';
+    canvas.style.height = ((m.h * dispH / fh) * 100).toFixed(2) + '%';
   }
 
   function drawMouth(m, open) {
@@ -160,6 +178,10 @@
 
   singer.classList.add('live-move');
   placeMouth();
+  window.addEventListener('resize', placeMouth);
+  window.addEventListener('orientationchange', () => setTimeout(placeMouth, 150));
+  const avatarImg = document.getElementById('avatarImg');
+  if (avatarImg) avatarImg.addEventListener('load', placeMouth);
 
   audio.addEventListener('play', start);
   audio.addEventListener('pause', stop);

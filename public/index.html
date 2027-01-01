@@ -70,15 +70,15 @@
           <h1 id="h3">Porta la tua canzone</h1>
           <p class="lead">Carica un file MP3 (o WAV, M4A, OGG) oppure usa il brano di prova. Il file resta sul tuo dispositivo.</p>
         </div>
-        <div class="track-box">
-          <label class="track-pick" for="songInput">
+        <div class="track-box" id="trackBox">
+          <button class="track-pick" id="pickTrackBtn" type="button">
             <span class="track-icon" aria-hidden="true">♪</span>
             <span>
               <strong>Carica il tuo MP3</strong>
-              <small>MP3, WAV, M4A o OGG · nessun caricamento in rete</small>
+              <small>MP3, WAV, M4A o OGG · nessun caricamento in rete · trascina qui il file</small>
             </span>
-          </label>
-          <input id="songInput" type="file" accept="audio/*" hidden>
+          </button>
+          <input id="songInput" class="track-file-input" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac,.webm" tabindex="-1" aria-hidden="true">
           <div class="track-or">oppure</div>
           <button id="demoBtn" class="track-demo" type="button">
             <span class="track-icon" aria-hidden="true">★</span>

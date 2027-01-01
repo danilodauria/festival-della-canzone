@@ -138,10 +138,11 @@ function pickTrack(track) {
 
 $('demoBtn').addEventListener('click', () => pickTrack(DEMO_TRACK));
 
-$('songInput').addEventListener('change', (e) => {
-  const file = e.target.files && e.target.files[0];
+function handleAudioFile(file) {
   if (!file) return;
-  if (!file.type.startsWith('audio/') && !/\.(mp3|wav|ogg|m4a|aac|flac|webm)$/i.test(file.name)) {
+  const looksAudio = (file.type && file.type.startsWith('audio/'))
+    || /\.(mp3|wav|ogg|m4a|aac|flac|webm)$/i.test(file.name || '');
+  if (!looksAudio) {
     trackStatus.textContent = 'Questo file non sembra audio. Scegli un MP3, WAV, M4A o OGG.';
     trackStatus.classList.add('error');
     return;
@@ -153,7 +154,52 @@ $('songInput').addEventListener('change', (e) => {
   state.pendingScalettaName = '';
   state.fileId = newFileId();
   storeFile(state.fileId, file);
-  pickTrack({ name: file.name, src: state.objectUrl, key: 'file' });
+  pickTrack({ name: file.name || 'Brano', src: state.objectUrl, key: 'file' });
+  trackStatus.classList.remove('error');
+  trackStatus.textContent = `Brano caricato: ${file.name || 'Brano'}. Premi «Avanti: l'esibizione →» per salire sul palco.`;
+}
+
+// Il pulsante apre il selettore dei file (funziona anche sui telefoni).
+$('pickTrackBtn').addEventListener('click', () => {
+  $('songInput').value = '';
+  $('songInput').click();
+});
+
+// Toccando il campo si riparte da zero: si può riscegliere lo stesso file.
+$('songInput').addEventListener('click', (e) => { e.target.value = ''; });
+
+$('songInput').addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  handleAudioFile(file);
+});
+
+// Trascina e rilascia il brano nella riquadro della canzone.
+(function enableTrackDrop() {
+  const box = document.getElementById('trackBox');
+  if (!box) return;
+  ['dragenter', 'dragover'].forEach((type) => {
+    box.addEventListener(type, (e) => {
+      e.preventDefault();
+      box.classList.add('dragover');
+    });
+  });
+  ['dragleave', 'dragend'].forEach((type) => {
+    box.addEventListener(type, () => box.classList.remove('dragover'));
+  });
+  box.addEventListener('drop', (e) => {
+    e.preventDefault();
+    box.classList.remove('dragover');
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    handleAudioFile(file);
+  });
+})();
+
+// Se il brano non si riesce a leggere, si dice chiaramente.
+audio.addEventListener('error', () => {
+  if (!state.track || audio.error == null) return;
+  trackStatus.classList.add('error');
+  trackStatus.textContent = `Non riesco a leggere il brano «${state.track.name}»: scegli un altro file MP3, WAV o M4A.`;
+  $('stageHint').textContent = 'Questo brano non si riesce a leggere';
 });
 
 /* ------------------------------------------------------------------
@@ -231,7 +277,12 @@ function updateFooter() {
   next.disabled = !canEnter(state.step + (state.step < 5 ? 1 : 0)) && state.step < 5;
   if (state.step === 5) next.disabled = false;
   const addBtn = $('addScalettaBtn');
-  if (addBtn) addBtn.hidden = !(state.step === 4 && state.track && !state.track.pending);
+  if (addBtn) {
+    addBtn.hidden = !(state.step === 4 && state.track && !state.track.pending);
+    if (!addBtn.classList.contains('added')) {
+      addBtn.textContent = scaletta.length ? `+ Scaletta (${scaletta.length})` : '+ Scaletta';
+    }
+  }
   updateFsBtn();
 }
 

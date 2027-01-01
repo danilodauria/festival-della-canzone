@@ -388,8 +388,32 @@ function renderScaletta() {
   updateFooter();
 }
 
+/** Messaggio breve in basso, visibile da qualsiasi passo. */
+function showToast(text) {
+  let el = document.getElementById('fdcToast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'fdcToast';
+    el.className = 'fdc-toast';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    document.body.appendChild(el);
+  }
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
 function addCurrentToScaletta() {
-  if (!state.avatar || !state.scene || !state.track || state.track.pending) return;
+  if (!state.avatar || !state.scene || !state.track) {
+    showToast('Prima scegli cantante, palco e canzone.');
+    return;
+  }
+  if (state.track.pending) {
+    showToast('Carica il file audio di questa esibizione, poi riprova.');
+    return;
+  }
   const item = {
     id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     avatarId: state.avatar.id,
@@ -404,6 +428,18 @@ function addCurrentToScaletta() {
   saveScaletta();
   $('scalettaMsg').textContent = `Aggiunta alla scaletta: ${scalettaLabel(item)}.`;
   renderScaletta();
+  const n = scaletta.length;
+  showToast(`✓ Aggiunta alla scaletta · ${n} ${n === 1 ? 'esibizione' : 'esibizioni'} in attesa. La trovi al passo Cantante.`);
+  const btn = $('addScalettaBtn');
+  if (btn) {
+    btn.textContent = '✓ Aggiunta';
+    btn.classList.add('added');
+    clearTimeout(addCurrentToScaletta._t);
+    addCurrentToScaletta._t = setTimeout(() => {
+      btn.classList.remove('added');
+      updateFooter();
+    }, 1800);
+  }
 }
 
 function removeScalettaItem(id) {
@@ -617,7 +653,7 @@ function buildFullscreenUi() {
   btn.textContent = '⛶ Schermo intero';
   btn.title = 'Palco a schermo intero, per TV o proiettore';
   btn.setAttribute('aria-pressed', 'false');
-  btn.style.cssText = 'position:fixed;top:10px;right:12px;z-index:60';
+  btn.style.cssText = 'position:fixed;top:56px;right:12px;z-index:60';
   btn.hidden = true;
   document.body.appendChild(btn);
   btn.addEventListener('click', toggleFullscreen);
