@@ -63,14 +63,14 @@
     if (!fx) {
       try { fx = new Ctx(); } catch { fx = null; return null; }
       master = fx.createGain();
-      master.gain.value = 1.0;
+      master.gain.value = 1.45;
       let out = master;
-      // Limitatore leggero: protegge dall'eccesso di volume senza schiacciare i battiti.
+      // Limitatore: alza il volume senza far gracchiare i suoni forti.
       if (fx.createDynamicsCompressor) {
         const comp = fx.createDynamicsCompressor();
-        comp.threshold.value = -4;
-        comp.knee.value = 6;
-        comp.ratio.value = 12;
+        comp.threshold.value = -2.5;
+        comp.knee.value = 4;
+        comp.ratio.value = 20;
         comp.attack.value = 0.001;
         comp.release.value = 0.1;
         master.connect(comp);
@@ -154,7 +154,7 @@
         at += (1 / rate) * (0.82 + Math.random() * 0.36);
         if (at >= stopAt) break;
         const fade = Math.min(1, (stopAt - at) / 0.22); // ultimi battiti più piano
-        const vol = baseVol * fade * (0.85 + Math.random() * 0.3) * 0.75;
+        const vol = baseVol * fade * (0.85 + Math.random() * 0.3) * 0.9;
         oneClap(ctx, dest, white, at, vol, fc + (Math.random() * 160 - 80), decay * (0.85 + Math.random() * 0.3), rateSrc, cutoff);
         if (Math.random() < 0.12) at += 0.04 + Math.random() * 0.06; // piccola pausa
       }
@@ -208,7 +208,7 @@
       const dur = 1.1 + Math.random() * 1.1;
       const base = 150 + Math.random() * 190; // voce più grave o più acuta
       const vowel = VOWELS[Math.floor(Math.random() * VOWELS.length)];
-      const peak = 0.045 + Math.random() * 0.045;
+      const peak = 0.06 + Math.random() * 0.06;
 
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, at);
@@ -263,8 +263,8 @@
 
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, at);
-      g.gain.linearRampToValueAtTime(0.032, at + 0.04);
-      g.gain.setValueAtTime(0.032, at + dur * 0.7);
+      g.gain.linearRampToValueAtTime(0.045, at + 0.04);
+      g.gain.setValueAtTime(0.045, at + dur * 0.7);
       g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
 
       const out = pannerOut(ctx, dest, 0.8);
@@ -281,14 +281,14 @@
     const o = opts || {};
     const dur = o.duration || 3.4;
     const density = o.density == null ? 1 : o.density;
-    scheduleCrowd(ctx, dest, t0, dur + 0.4, 0.022 * density);
+    scheduleCrowd(ctx, dest, t0, dur + 0.4, 0.03 * density);
     scheduleClaps(ctx, dest, t0, { duration: dur, density });
   }
 
   function buildCheer(ctx, dest, t0, opts) {
     const o = opts || {};
     const dur = o.duration || 3.0;
-    scheduleCrowd(ctx, dest, t0, dur + 0.4, 0.024);
+    scheduleCrowd(ctx, dest, t0, dur + 0.4, 0.032);
     scheduleClaps(ctx, dest, t0, { duration: dur, density: 1 });
     scheduleVoices(ctx, dest, t0 + 0.05, 7);
     scheduleWhistles(ctx, dest, t0 + 0.1, 3);
